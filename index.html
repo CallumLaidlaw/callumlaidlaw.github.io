@@ -1,660 +1,416 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Gaelic Football Lineout Builder</title>
   <style>
-    :root {
-      --ink: #17231c;
-      --muted: #5d6b63;
-      --bg: #f1f4f2;
-      --card: #ffffff;
-      --line: #d6ded9;
-      --accent: #14703f;
-      --jf: #1a1a1a;
-      /* outfield jersey */
-      --jt: #d6283a;
-      /* trim and numbers */
-      --gkf: #d6283a;
-      /* goalkeeper jersey */
-      --gkt: #ffffff;
-      /* goalkeeper trim and number */
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      line-height: 1.4;
-    }
-
-    .site-header {
-      background: #0f3d26;
-      color: #fff;
-      padding: 12px 16px;
-      text-align: center;
-    }
-
-    .site-header h1 {
-      margin: 0;
-      font-size: 1.2rem;
-    }
-
-    .app {
-      max-width: 560px;
-      margin: 0 auto;
-      padding: 12px 12px 40px;
-    }
-
-    /* Top bar */
-    .topbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px 10px;
-      margin-bottom: 10px;
-    }
-
-    .count {
-      font-weight: 700;
-      font-size: 0.9rem;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: #fff;
-      border: 1px solid var(--line);
-    }
-
-    .seg {
-      display: flex;
-      width: 100%;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      background: #fff;
-      overflow: hidden;
-    }
-
-    .seg label {
-      flex: 1;
-      cursor: pointer;
-      text-align: center;
-    }
-
-    .seg input {
-      position: absolute;
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .seg span {
-      display: block;
-      width: 100%;
-      padding: 10px 12px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: var(--muted);
-    }
-
-    .seg input:checked+span {
-      background: var(--accent);
-      color: #fff;
-    }
-
-    .seg input:focus-visible+span {
-      outline: 2px solid var(--accent);
-      outline-offset: -2px;
-    }
-
-    .top-actions {
-      margin-left: auto;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      gap: 6px;
-    }
-
-    .top-actions button {
-      white-space: nowrap;
-      padding: 8px 12px;
-    }
-
-    button {
-      font: inherit;
-      font-size: 0.88rem;
-      padding: 8px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--line);
-      background: #fff;
-      color: var(--ink);
-      cursor: pointer;
-    }
-
-    button:hover {
-      background: #eef3f0;
-    }
-
-    button.primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-      font-weight: 600;
-    }
-
-    button.primary:hover {
-      background: #0f5a32;
-    }
-
-    button[aria-pressed="true"] {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-
-    .drawbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px 12px;
-      margin-bottom: 10px;
-      padding: 8px 12px;
-      border-radius: 10px;
-      background: #fff8d6;
-      border: 1px solid #ecd48a;
-      font-size: 0.85rem;
-    }
-
-    .drawbar[hidden] {
-      display: none;
-    }
-
-    .drawbar span {
-      flex: 1 1 200px;
-    }
-
-    .drawbar .inline {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-weight: 600;
-    }
-
-    .drawbar input[type="color"] {
-      width: 40px;
-      height: 30px;
-      padding: 1px;
-    }
-
-    /* Title above pitch */
-    .match-title {
-      text-align: center;
-      margin-bottom: 8px;
-    }
-
-    .match-teams {
-      font-weight: 800;
-      font-size: 1.2rem;
-    }
-
-    .match-fixture {
-      font-size: 0.85rem;
-      color: var(--muted);
-      min-height: 1em;
-    }
-
-    /* Pitch */
-    .pitch {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 623 / 928;
-      container-type: inline-size;
-      background-color: #348c3f;
-      background-image:
-        repeating-linear-gradient(0deg, #348c3f 0%, #348c3f 12.5%, #3b9746 12.5%, #3b9746 25%);
-      border-radius: 6px;
-      user-select: none;
-      -webkit-user-select: none;
-      -webkit-touch-callout: none;
-    }
-
-    .markings {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      fill: none;
-      stroke: rgba(255, 255, 255, 0.85);
-      stroke-width: 2;
-      pointer-events: none;
-    }
-
-    .markings .dash {
-      stroke-dasharray: 10 8;
-    }
-
-    .arrows {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-    }
-
-    .arrows .hit {
-      fill: none;
-      stroke: transparent;
-      stroke-width: 30;
-      pointer-events: none;
-    }
-
-    .pitch.drawing .arrows .hit {
-      pointer-events: stroke;
-      cursor: pointer;
-    }
-
-    .pitch.drawing .token {
-      cursor: crosshair;
-      touch-action: none;
-    }
-
-    .pitch.moving .token {
-      cursor: move;
-      touch-action: none;
-    }
-
-    .tokens {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-    }
-
-    /* Ball: draggable anywhere, always above the jerseys */
-    .ball {
-      position: absolute;
-      z-index: 20;
-      width: 7.5%;
-      aspect-ratio: 1;
-      transform: translate(-50%, -50%);
-      cursor: grab;
-      touch-action: none;
-      -webkit-tap-highlight-color: transparent;
-      outline: none;
-    }
-
-    .ball[hidden] {
-      display: none;
-    }
-
-    .ball::after {
-      content: "";
-      position: absolute;
-      inset: -35%;
-      border-radius: 50%;
-    }
-
-    /* larger touch target */
-    .ball svg {
-      display: block;
-      width: 100%;
-      height: 100%;
-      filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45));
-    }
-
-    .ball.dragging {
-      cursor: grabbing;
-      transform: translate(-50%, -50%) scale(1.2);
-    }
-
-    .ball:focus-visible svg {
-      outline: 3px solid #fff7a8;
-      outline-offset: 2px;
-      border-radius: 50%;
-    }
-
-    .token {
-      position: absolute;
-      width: 11.5%;
-      aspect-ratio: 1;
-      transform: translate(-50%, -50%);
-      cursor: pointer;
-      touch-action: pan-y;
-      pointer-events: auto;
-      -webkit-tap-highlight-color: transparent;
-      outline: none;
-    }
-
-    .token svg {
-      display: block;
-      width: 100%;
-      height: 100%;
-      overflow: visible;
-      filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
-    }
-
-    .token .body {
-      fill: var(--jf);
-    }
-
-    .token .trim {
-      fill: none;
-      stroke: var(--jt);
-      stroke-width: 5;
-      stroke-linejoin: round;
-    }
-
-    .token .num {
-      fill: var(--jt);
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      font-weight: 800;
-      font-size: 34px;
-      text-anchor: middle;
-    }
-
-    .token.gk .body {
-      fill: var(--gkf);
-    }
-
-    .token.gk .trim {
-      stroke: var(--gkt);
-    }
-
-    .token.gk .num {
-      fill: var(--gkt);
-    }
-
-    .token.opponent .body {
-      fill: #ffffff;
-    }
-
-    .token.opponent .trim {
-      stroke: #1769aa;
-    }
-
-    .token.opponent .num {
-      fill: #1769aa;
-    }
-
-    .token .name {
-      position: absolute;
-      top: 100%;
-      left: 50%;
-      transform: translateX(-50%);
-      margin-top: 0.2em;
-      max-width: 30cqw;
-      padding: 0.15em 0.6em;
-      border-radius: 6px;
-      background: rgba(0, 0, 0, 0.62);
-      color: #fff;
-      font-size: 11px;
-      font-size: clamp(9px, 2.3cqw, 14px);
-      font-weight: 700;
-      text-transform: uppercase;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      pointer-events: none;
-    }
-
-    .token .name.empty {
-      background: rgba(0, 0, 0, 0.28);
-      color: rgba(255, 255, 255, 0.85);
-      font-weight: 600;
-      text-transform: none;
-    }
-
-    .token:focus-visible::before,
-    .token.active::before,
-    .token.drop-target::before {
-      content: "";
-      position: absolute;
-      inset: -12%;
-      border-radius: 50%;
-      border: 3px solid #fff7a8;
-      pointer-events: none;
-    }
-
-    .token.drop-target::before {
-      border-color: #ffffff;
-      background: rgba(255, 255, 255, 0.25);
-    }
-
-    .token.dragging {
-      z-index: 10;
-      cursor: grabbing;
-      transform: translate(-50%, -50%) scale(1.15);
-    }
-
-    .help {
-      font-size: 0.82rem;
-      color: var(--muted);
-      text-align: center;
-      margin: 10px 8px 14px;
-    }
-
-    /* Collapsible sections */
-    .section {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      margin-bottom: 8px;
-    }
-
-    .section summary {
-      padding: 12px 14px;
-      font-weight: 700;
-      cursor: pointer;
-      list-style: none;
-    }
-
-    .section summary::-webkit-details-marker {
-      display: none;
-    }
-
-    .section summary::after {
-      content: "+";
-      float: right;
-      color: var(--muted);
-      font-weight: 400;
-    }
-
-    .section[open] summary::after {
-      content: "\2212";
-    }
-
-    .section-body {
-      padding: 0 14px 14px;
-      display: grid;
-      gap: 10px;
-    }
-
-    .section-body.colours {
-      grid-template-columns: repeat(2, 1fr);
-    }
-
-    .field {
-      display: grid;
-      gap: 4px;
-      font-size: 0.85rem;
-    }
-
-    .field>span {
-      font-weight: 600;
-    }
-
-    input[type="text"] {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      font: inherit;
-      font-size: 1rem;
-      color: var(--ink);
-      background: #fff;
-    }
-
-    input[type="text"]:focus {
-      outline: 2px solid var(--accent);
-      outline-offset: 1px;
-    }
-
-    input[type="color"] {
-      width: 100%;
-      height: 40px;
-      padding: 2px;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      background: #fff;
-      cursor: pointer;
-    }
-
-    /* Player card */
-    .sheet {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      background: rgba(10, 20, 14, 0.4);
-    }
-
-    .sheet[hidden] {
-      display: none;
-    }
-
-    .card {
-      width: 100%;
-      max-width: 480px;
-      background: #fff;
-      border-radius: 18px 18px 0 0;
-      padding: 16px 16px 20px;
-      display: grid;
-      gap: 12px;
-      box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.25);
-      touch-action: pan-y;
-    }
-
-    .card-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-    }
-
-    .card h2 {
-      margin: 0;
-      font-size: 1.15rem;
-    }
-
-    .progress {
-      margin: 2px 0 0;
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
-
-    .close {
-      padding: 0 10px;
-      font-size: 1.6rem;
-      line-height: 1.2;
-      border: 0;
-      background: transparent;
-      color: var(--muted);
-    }
-
-    .warn {
-      margin: -4px 0 0;
-      font-size: 0.82rem;
-      color: #a5341f;
-    }
-
-    .card-actions {
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .card-actions .primary {
-      flex: 1;
-    }
-
-    .hint {
-      margin: 0;
-      font-size: 0.75rem;
-      color: var(--muted);
-      text-align: center;
-    }
-
-    @media (min-width: 640px) {
-      .sheet {
-        align-items: center;
-      }
-
-      .card {
-        border-radius: 18px;
-      }
-    }
-
-    /* Printing / Save as PDF: the pitch only, edge to edge, no border or surrounding page content */
-    @page {
-      margin: 0;
-    }
-
-    @media print {
-
-      html,
-      body {
-        margin: 0;
-        padding: 0;
-        background: #fff;
-      }
-
-      * {
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
-
-      .site-header,
-      .topbar,
-      .drawbar,
-      .match-title,
-      .help,
-      .section,
-      .sheet {
-        display: none !important;
-      }
-
-      .app {
-        max-width: none;
-        margin: 0;
-        padding: 0;
-      }
-
-      .pitch {
-        width: min(100vw, calc(100vh * 623 / 928));
-        margin: 0 auto;
-        border-radius: 0;
-        break-inside: avoid;
-      }
-
-      .token .name.empty {
-        display: none;
-      }
-
-      .token.active::before,
-      .token:focus-visible::before,
-      .ball:focus-visible svg {
-        outline: none;
-        border: 0;
-      }
-    }
-  </style>
+:root {
+  --ink: #17231c;
+  --muted: #5d6b63;
+  --bg: #f1f4f2;
+  --card: #ffffff;
+  --line: #d6ded9;
+  --accent: #14703f;
+  --jf: #1a1a1a;       /* outfield jersey */
+  --jt: #d6283a;       /* trim and numbers */
+  --gkf: #d6283a;      /* goalkeeper jersey */
+  --gkt: #ffffff;      /* goalkeeper trim and number */
+  --of: #ffffff;       /* opposition jersey */
+  --ot: #1f4fbf;       /* opposition trim and numbers */
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.4;
+}
+
+.site-header {
+  background: #0f3d26;
+  color: #fff;
+  padding: 12px 16px;
+  text-align: center;
+}
+.site-header h1 { margin: 0; font-size: 1.2rem; }
+
+.app {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 12px 12px 40px;
+}
+
+/* Top bar */
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-bottom: 10px;
+}
+.count {
+  font-weight: 700;
+  font-size: 0.9rem;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid var(--line);
+}
+.seg {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  overflow: hidden;
+}
+.seg label { cursor: pointer; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg span {
+  display: block;
+  padding: 6px 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.seg input:checked + span { background: var(--accent); color: #fff; }
+.seg input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+button {
+  font: inherit;
+  font-size: 0.88rem;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+}
+button:hover { background: #eef3f0; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+button.primary:hover { background: #0f5a32; }
+button:disabled { opacity: 0.5; cursor: default; }
+button.danger { color: #a5341f; border-color: #e5b9ae; }
+
+button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+.drawbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #fff8d6;
+  border: 1px solid #ecd48a;
+  font-size: 0.85rem;
+}
+.drawbar[hidden] { display: none; }
+.drawbar span { flex: 1 1 200px; }
+.drawbar .inline { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.drawbar input[type="color"] { width: 40px; height: 30px; padding: 1px; }
+
+/* Title above pitch */
+.match-title { text-align: center; margin-bottom: 8px; }
+.match-teams { font-weight: 800; font-size: 1.2rem; }
+.match-fixture { font-size: 0.85rem; color: var(--muted); min-height: 1em; }
+
+/* Pitch */
+.pitch {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 623 / 928;
+  container-type: inline-size;
+  background-color: #348c3f;
+  background-image:
+    repeating-linear-gradient(0deg, #348c3f 0%, #348c3f 12.5%, #3b9746 12.5%, #3b9746 25%);
+  border-radius: 6px;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.markings {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.85);
+  stroke-width: 2;
+  pointer-events: none;
+}
+.markings .dash { stroke-dasharray: 10 8; }
+
+.arrows {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.arrows .hit { fill: none; stroke: transparent; stroke-width: 30; pointer-events: none; }
+.pitch.drawing .arrows .hit { pointer-events: stroke; cursor: pointer; }
+.pitch.drawing .token { cursor: crosshair; touch-action: none; }
+.pitch.moving .token { cursor: move; touch-action: none; }
+.pitch.playing .token, .pitch.playing .ball { pointer-events: none; }
+.pitch.playing .arrows { opacity: 0.45; }
+.pitch.playing .token .name.empty { visibility: hidden; }
+#playBtn { margin-left: auto; min-width: 96px; }
+
+.tokens { position: absolute; inset: 0; pointer-events: none; }
+
+/* Ball: draggable anywhere, always above the jerseys */
+.ball {
+  position: absolute;
+  z-index: 20;
+  width: 7.5%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+.ball[hidden] { display: none; }
+.ball::after { content: ""; position: absolute; inset: -35%; border-radius: 50%; } /* larger touch target */
+.ball svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45));
+}
+.ball.dragging { cursor: grabbing; transform: translate(-50%, -50%) scale(1.2); }
+.pitch.drawing .ball { cursor: crosshair; }
+.ball:focus-visible svg { outline: 3px solid #fff7a8; outline-offset: 2px; border-radius: 50%; }
+
+.token {
+  position: absolute;
+  width: 11.5%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  touch-action: pan-y;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+.token svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
+}
+.token .body { fill: var(--jf); }
+.token .trim { fill: none; stroke: var(--jt); stroke-width: 5; stroke-linejoin: round; }
+.token .num {
+  fill: var(--jt);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-weight: 800;
+  font-size: 34px;
+  text-anchor: middle;
+}
+.token.gk .body { fill: var(--gkf); }
+.token.gk .trim { stroke: var(--gkt); }
+.token.gk .num { fill: var(--gkt); }
+.token.opp { touch-action: none; cursor: grab; }
+.token.opp .body { fill: var(--of); }
+.token.opp .trim { stroke: var(--ot); }
+.token.opp .num { fill: var(--ot); }
+
+.token .name {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: 0.2em;
+  max-width: 30cqw;
+  padding: 0.15em 0.6em;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.62);
+  color: #fff;
+  font-size: 11px;
+  font-size: clamp(9px, 2.3cqw, 14px);
+  font-weight: 700;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+.token .name.empty {
+  background: rgba(0, 0, 0, 0.28);
+  color: rgba(255, 255, 255, 0.85);
+  font-weight: 600;
+  text-transform: none;
+}
+
+.token:focus-visible::before,
+.token.active::before,
+.token.drop-target::before {
+  content: "";
+  position: absolute;
+  inset: -12%;
+  border-radius: 50%;
+  border: 3px solid #fff7a8;
+  pointer-events: none;
+}
+.token.drop-target::before { border-color: #ffffff; background: rgba(255, 255, 255, 0.25); }
+.token.dragging {
+  z-index: 10;
+  cursor: grabbing;
+  transform: translate(-50%, -50%) scale(1.15);
+}
+
+.help { font-size: 0.82rem; color: var(--muted); text-align: center; margin: 10px 8px 14px; }
+
+/* Collapsible sections */
+.section {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin-bottom: 8px;
+}
+.section summary {
+  padding: 12px 14px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.section summary::-webkit-details-marker { display: none; }
+.section summary::after { content: "+"; float: right; color: var(--muted); font-weight: 400; }
+.section[open] summary::after { content: "\2212"; }
+.section-body { padding: 0 14px 14px; display: grid; gap: 10px; }
+.section-body { gap: 16px; }
+.group { display: grid; gap: 8px; }
+.group h3 {
+  margin: 0;
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.group + .group { padding-top: 14px; border-top: 1px solid var(--line); }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn-row button { white-space: nowrap; }
+.section-body .seg { justify-self: start; }
+.group .colours { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+
+.field { display: grid; gap: 4px; font-size: 0.85rem; }
+.field > span { font-weight: 600; }
+
+input[type="text"] {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--ink);
+  background: #fff;
+}
+input[type="text"]:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+input[type="color"] {
+  width: 100%;
+  height: 40px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+}
+
+/* Player card */
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(10, 20, 14, 0.4);
+}
+.sheet[hidden] { display: none; }
+.card {
+  width: 100%;
+  max-width: 480px;
+  background: #fff;
+  border-radius: 18px 18px 0 0;
+  padding: 16px 16px 20px;
+  display: grid;
+  gap: 12px;
+  box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.25);
+  touch-action: pan-y;
+}
+.card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.card h2 { margin: 0; font-size: 1.15rem; }
+.progress { margin: 2px 0 0; font-size: 0.82rem; color: var(--muted); }
+.close {
+  padding: 0 10px;
+  font-size: 1.6rem;
+  line-height: 1.2;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+}
+.warn { margin: -4px 0 0; font-size: 0.82rem; color: #a5341f; }
+.card-actions { display: flex; justify-content: space-between; gap: 10px; }
+.card-actions .primary { flex: 1; }
+.hint { margin: 0; font-size: 0.75rem; color: var(--muted); text-align: center; }
+
+.img-preview {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 60vh;
+  margin: 0 auto;
+  border-radius: 6px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+a.btn {
+  display: inline-block;
+  text-align: center;
+  text-decoration: none;
+  font-size: 0.88rem;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+}
+a.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; flex: 1; }
+#imgShare { flex: 1; }
+#imgShare:not([hidden]) + a.btn.primary { background: #fff; color: var(--ink); border-color: var(--line); font-weight: 400; }
+.rec-canvas { position: fixed; left: -10000px; top: 0; pointer-events: none; }
+
+@media (min-width: 640px) {
+  .sheet { align-items: center; }
+  .card { border-radius: 18px; }
+}
+
+/* Printing / Save as PDF: the pitch only, edge to edge, no border or surrounding page content */
+@page { margin: 0; }
+@media print {
+  html, body { margin: 0; padding: 0; background: #fff; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .site-header, .topbar, .drawbar, .match-title, .help, .section, .sheet { display: none !important; }
+  .app { max-width: none; margin: 0; padding: 0; }
+  .pitch {
+    width: min(100vw, calc(100vh * 623 / 928));
+    margin: 0 auto;
+    border-radius: 0;
+    break-inside: avoid;
+  }
+  .token .name.empty { display: none; }
+  .token.active::before, .token:focus-visible::before, .ball:focus-visible svg { outline: none; border: 0; }
+}
+
+</style>
 </head>
-
 <body>
   <header class="site-header">
     <h1>Gaelic Football Lineout</h1>
@@ -663,6 +419,7 @@
   <main class="app">
     <div class="topbar">
       <div class="count" id="count" aria-live="polite">0 of 15</div>
+      <button type="button" id="playBtn" class="primary" disabled>&#9654; Play</button>
     </div>
 
     <div id="moveBar" class="drawbar" hidden>
@@ -671,7 +428,11 @@
     </div>
 
     <div id="drawBar" class="drawbar" hidden>
-      <span>Drag from a player to draw an arrow. Tap an arrow to delete it.</span>
+      <span>Drag from a player, an opponent or the ball to draw. <b>Movement</b> arrows (dashed) are what Play runs, one each: a new one replaces the old. Tap an arrow to delete it.</span>
+      <div class="seg" role="radiogroup" aria-label="Arrow type">
+        <label><input type="radio" name="arrowKind" value="note" checked><span>Arrow</span></label>
+        <label><input type="radio" name="arrowKind" value="move"><span>Movement</span></label>
+      </div>
       <label class="inline">Colour <input type="color" id="arrowColour" value="#ffd23f"></label>
       <button type="button" id="clearArrows" class="ghost">Clear arrows</button>
     </div>
@@ -682,8 +443,8 @@
     </div>
 
     <div id="pitch" class="pitch">
-      <svg class="markings" viewBox="0 0 623 928" preserveAspectRatio="none" aria-hidden="true" fill="none"
-        stroke="#ffffff" stroke-opacity="0.85" stroke-width="2">
+      <svg class="markings" viewBox="0 0 623 928" preserveAspectRatio="none" aria-hidden="true"
+           fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="2">
         <rect x="1" y="1" width="621" height="926" />
         <!-- full-width lines: 13m, 20m, 45m, 65m (and the same from the far end) -->
         <line x1="0" y1="81" x2="623" y2="81" />
@@ -713,93 +474,118 @@
         <svg viewBox="0 0 100 100" aria-hidden="true">
           <defs>
             <radialGradient id="ballShade" cx="0.38" cy="0.32" r="0.8">
-              <stop offset="0" stop-color="#ffffff" />
-              <stop offset="0.65" stop-color="#f3f3f3" />
-              <stop offset="1" stop-color="#bdbdbd" />
+              <stop offset="0" stop-color="#ffffff"/>
+              <stop offset="0.65" stop-color="#f3f3f3"/>
+              <stop offset="1" stop-color="#bdbdbd"/>
             </radialGradient>
-            <clipPath id="ballClip">
-              <circle cx="50" cy="50" r="46" />
-            </clipPath>
+            <clipPath id="ballClip"><circle cx="50" cy="50" r="46"/></clipPath>
           </defs>
-          <circle cx="50" cy="50" r="46" fill="url(#ballShade)" />
+          <circle cx="50" cy="50" r="46" fill="url(#ballShade)"/>
           <!-- panel seams: a central band with the upper and lower panels meeting it -->
           <g clip-path="url(#ballClip)" fill="none" stroke-linecap="round">
             <g stroke="#9a9a9a" stroke-width="1.6">
-              <path d="M2 37 Q50 31 98 37" />
-              <path d="M2 64 Q50 70 98 64" />
-              <path d="M27 34 Q28 18 38 2" />
-              <path d="M50 32 L50 2" />
-              <path d="M73 34 Q72 18 62 2" />
-              <path d="M27 67 Q28 82 38 98" />
-              <path d="M50 69 L50 98" />
-              <path d="M73 67 Q72 82 62 98" />
+              <path d="M2 37 Q50 31 98 37"/>
+              <path d="M2 64 Q50 70 98 64"/>
+              <path d="M27 34 Q28 18 38 2"/>
+              <path d="M50 32 L50 2"/>
+              <path d="M73 34 Q72 18 62 2"/>
+              <path d="M27 67 Q28 82 38 98"/>
+              <path d="M50 69 L50 98"/>
+              <path d="M73 67 Q72 82 62 98"/>
             </g>
             <!-- stitching along the seams -->
             <g stroke="#666666" stroke-width="0.9" stroke-dasharray="1.2 1.8">
-              <path d="M2 37 Q50 31 98 37" />
-              <path d="M2 64 Q50 70 98 64" />
-              <path d="M27 34 Q28 18 38 2" />
-              <path d="M50 32 L50 2" />
-              <path d="M73 34 Q72 18 62 2" />
-              <path d="M27 67 Q28 82 38 98" />
-              <path d="M50 69 L50 98" />
-              <path d="M73 67 Q72 82 62 98" />
+              <path d="M2 37 Q50 31 98 37"/>
+              <path d="M2 64 Q50 70 98 64"/>
+              <path d="M27 34 Q28 18 38 2"/>
+              <path d="M50 32 L50 2"/>
+              <path d="M73 34 Q72 18 62 2"/>
+              <path d="M27 67 Q28 82 38 98"/>
+              <path d="M50 69 L50 98"/>
+              <path d="M73 67 Q72 82 62 98"/>
             </g>
           </g>
           <!-- size marking -->
-          <circle cx="40" cy="21" r="3.6" fill="none" stroke="#555555" stroke-width="0.9" />
-          <text x="40" y="22.9" text-anchor="middle" font-size="5" font-weight="700" font-family="system-ui, sans-serif"
-            fill="#444444">5</text>
-          <circle cx="50" cy="50" r="46" fill="none" stroke="#8c8c8c" stroke-width="2" />
+          <circle cx="40" cy="21" r="3.6" fill="none" stroke="#555555" stroke-width="0.9"/>
+          <text x="40" y="22.9" text-anchor="middle" font-size="5" font-weight="700" font-family="system-ui, sans-serif" fill="#444444">5</text>
+          <circle cx="50" cy="50" r="46" fill="none" stroke="#8c8c8c" stroke-width="2"/>
         </svg>
       </div>
     </div>
 
-    <p class="help">Tap a position to add a player. Press and hold a player, then drag onto another position to swap
-      them.</p>
+    <p class="help">Tap a position to add a player. Press and hold a player, then drag onto another position to swap them. Add opposition players from Options, then drag them anywhere. Draw movement arrows, then press Play to see everyone make their run, or share it as a GIF or video from Options.</p>
 
-    <details class="section">
-      <summary>Controls</summary>
+    <details class="section" id="options">
+      <summary>Options</summary>
       <div class="section-body">
-        <button type="button" id="ballBtn" class="ghost" aria-pressed="true">Ball</button>
-        <button type="button" id="moveBtn" class="ghost" aria-pressed="false">Move players</button>
-        <button type="button" id="drawBtn" class="ghost" aria-pressed="false">Draw arrows</button>
-        <!-- <button type="button" id="addOpponentBtn" class="ghost" aria-pressed="false">Add Opponent</button> -->
-        <button type="button" id="clearAll" class="ghost">Clear all</button>
-        <button type="button" id="shareBtn" class="primary">Share</button>
-      </div>
-    </details>
 
-    <details class="section">
-      <summary>Game info</summary>
-      <div class="section-body">
-        <label class="field"><span>Your team</span>
-          <input type="text" id="teamName" maxlength="40" placeholder="e.g. Sutton Gaels"></label>
-        <label class="field"><span>Opposition</span>
-          <input type="text" id="oppName" maxlength="40" placeholder="e.g. RGU"></label>
-        <label class="field"><span>Fixture info</span>
-          <input type="text" id="fixtureInfo" maxlength="60" placeholder="e.g. Saturday 14 March, 2pm"></label>
-        <div class="seg" role="radiogroup" aria-label="Players per side">
-          <label><input type="radio" name="mode" value="15" checked><span>15-a-side</span></label>
-          <label><input type="radio" name="mode" value="13"><span>13-a-side</span></label>
+        <div class="group">
+          <h3>Players per side</h3>
+          <div class="seg" role="radiogroup" aria-label="Players per side">
+            <label><input type="radio" name="mode" value="15" checked><span>15-a-side</span></label>
+            <label><input type="radio" name="mode" value="13"><span>13-a-side</span></label>
+          </div>
         </div>
+
+        <div class="group">
+          <h3>Tools</h3>
+          <div class="btn-row">
+            <button type="button" id="ballBtn" class="ghost" aria-pressed="true">Ball</button>
+            <button type="button" id="moveBtn" class="ghost" aria-pressed="false">Move players</button>
+            <button type="button" id="drawBtn" class="ghost" aria-pressed="false">Draw arrows</button>
+          </div>
+        </div>
+
+        <div class="group">
+          <h3>Opposition players</h3>
+          <div class="btn-row">
+            <button type="button" id="addOpp" class="ghost">Add opponent</button>
+            <button type="button" id="clearOpps" class="ghost">Remove all opponents</button>
+          </div>
+          <div class="colours">
+            <label class="field"><span>Opposition jersey</span>
+              <input type="color" id="colourOpp" value="#ffffff"></label>
+            <label class="field"><span>Opposition trim</span>
+              <input type="color" id="colourOppTrim" value="#1f4fbf"></label>
+          </div>
+        </div>
+
+        <div class="group">
+          <h3>Game info</h3>
+          <label class="field"><span>Your team</span>
+            <input type="text" id="teamName" maxlength="40" placeholder="e.g. Sutton Gaels"></label>
+          <label class="field"><span>Opposition</span>
+            <input type="text" id="oppName" maxlength="40" placeholder="e.g. RGU"></label>
+          <label class="field"><span>Fixture info</span>
+            <input type="text" id="fixtureInfo" maxlength="60" placeholder="e.g. Saturday 14 March, 2pm"></label>
+        </div>
+
+        <div class="group">
+          <h3>Jerseys</h3>
+          <div class="colours">
+            <label class="field"><span>Main colour</span>
+              <input type="color" id="colourMain" value="#1a1a1a"></label>
+            <label class="field"><span>Trim colour</span>
+              <input type="color" id="colourTrim" value="#d6283a"></label>
+            <label class="field"><span>Goalkeeper jersey</span>
+              <input type="color" id="colourGK" value="#d6283a"></label>
+            <label class="field"><span>Goalkeeper trim</span>
+              <input type="color" id="colourGKTrim" value="#ffffff"></label>
+          </div>
+        </div>
+
+        <div class="group">
+          <h3>Lineout</h3>
+          <div class="btn-row">
+            <button type="button" id="saveImgBtn" class="ghost">Save as image</button>
+            <button type="button" id="gifBtn" class="ghost" disabled>Share movement as GIF</button>
+            <button type="button" id="vidBtn" class="ghost" disabled>Share movement as video</button>
+            <button type="button" id="clearAll" class="ghost">Clear all</button>
+          </div>
+        </div>
+
       </div>
     </details>
-
-    <details class="section">
-      <summary>Change jersey</summary>
-      <div class="section-body colours">
-        <label class="field"><span>Main colour</span>
-          <input type="color" id="colourMain" value="#1a1a1a"></label>
-        <label class="field"><span>Trim colour</span>
-          <input type="color" id="colourTrim" value="#d6283a"></label>
-        <label class="field"><span>Goalkeeper jersey</span>
-          <input type="color" id="colourGK" value="#d6283a"></label>
-        <label class="field"><span>Goalkeeper trim</span>
-          <input type="color" id="colourGKTrim" value="#ffffff"></label>
-      </div>
-    </details>
-
   </main>
 
   <!-- Player card -->
@@ -827,921 +613,1547 @@
     </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.min.js"></script>
+  <!-- Opponent card -->
+  <div id="oppSheet" class="sheet" hidden>
+    <div class="card" role="dialog" aria-modal="true" aria-labelledby="oppTitle">
+      <div class="card-head">
+        <div>
+          <h2 id="oppTitle">Opponent</h2>
+          <p class="progress">Drag them on the pitch to move them.</p>
+        </div>
+        <button type="button" id="oppClose" class="close" aria-label="Close">&times;</button>
+      </div>
+      <label class="field"><span>Player name (optional)</span>
+        <input type="text" id="oppCardName" maxlength="30" placeholder="Player name" autocomplete="off"></label>
+      <label class="field"><span>Number</span>
+        <input type="text" id="oppCardNum" inputmode="numeric" maxlength="2" placeholder="No." autocomplete="off"></label>
+      <div class="card-actions">
+        <button type="button" id="oppRemove" class="danger">Remove opponent</button>
+        <button type="button" id="oppDone" class="primary">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image preview -->
+  <div id="imgSheet" class="sheet" hidden>
+    <div class="card" role="dialog" aria-modal="true" aria-labelledby="imgTitle">
+      <div class="card-head">
+        <h2 id="imgTitle">Your lineout image</h2>
+        <button type="button" id="imgClose" class="close" aria-label="Close">&times;</button>
+      </div>
+      <img id="imgPreview" class="img-preview" alt="Lineout pitch">
+      <video id="vidPreview" class="img-preview" controls loop muted playsinline hidden></video>
+      <div class="card-actions">
+        <button type="button" id="imgShare" class="primary" hidden>Share</button>
+        <a id="imgDownload" class="btn primary" download="lineout.png" href="#">Download image</a>
+      </div>
+      <p id="imgHint" class="hint">If it doesn't download, press and hold the image to save it.</p>
+    </div>
+  </div>
+
   <script>
-    (function () {
-      "use strict";
+(function () {
+  "use strict";
 
-      // Fixed positions. x / y are percentages of the pitch (goalkeeper at the top, attacking down).
-      // In 13-a-side the Full Back and Full Forward slots are left out.
-      const SLOTS = [
-        { id: "gk", title: "Goalkeeper", num: 1, x: 50, y: 5 },
-        { id: "rcb", title: "Right Corner Back", num: 2, x: 18, y: 23 },
-        { id: "fb", title: "Full Back", num: 3, x: 50, y: 23, only15: true },
-        { id: "lcb", title: "Left Corner Back", num: 4, x: 82, y: 23 },
-        { id: "rwb", title: "Right Wing Back", num: 5, x: 18, y: 38 },
-        { id: "cb", title: "Centre Back", num: 6, x: 50, y: 38 },
-        { id: "lwb", title: "Left Wing Back", num: 7, x: 82, y: 38 },
-        { id: "mf1", title: "Midfield", num: 8, x: 32, y: 53 },
-        { id: "mf2", title: "Midfield", num: 9, x: 68, y: 53 },
-        { id: "rwf", title: "Right Wing Forward", num: 10, x: 18, y: 68 },
-        { id: "chf", title: "Centre Half Forward", num: 11, x: 50, y: 68 },
-        { id: "lwf", title: "Left Wing Forward", num: 12, x: 82, y: 68 },
-        { id: "rcf", title: "Right Corner Forward", num: 13, x: 18, y: 83 },
-        { id: "ff", title: "Full Forward", num: 14, x: 50, y: 83, only15: true },
-        { id: "lcf", title: "Left Corner Forward", num: 15, x: 82, y: 83 }
-      ];
-      const BY_ID = {};
-      SLOTS.forEach(function (s) { BY_ID[s.id] = s; });
+  // Fixed positions. x / y are percentages of the pitch (goalkeeper at the top, attacking down).
+  // In 13-a-side the Full Back and Full Forward slots are left out, and the corner players move in to x13.
+  const SLOTS = [
+    { id: "gk",  title: "Goalkeeper",           num: 1,  x: 50, y: 5 },
+    { id: "rcb", title: "Right Corner Back",    num: 2,  x: 18, y: 23, x13: 32 },
+    { id: "fb",  title: "Full Back",            num: 3,  x: 50, y: 23, only15: true },
+    { id: "lcb", title: "Left Corner Back",     num: 4,  x: 82, y: 23, x13: 68 },
+    { id: "rwb", title: "Right Wing Back",      num: 5,  x: 18, y: 38 },
+    { id: "cb",  title: "Centre Back",          num: 6,  x: 50, y: 38 },
+    { id: "lwb", title: "Left Wing Back",       num: 7,  x: 82, y: 38 },
+    { id: "mf1", title: "Midfield",             num: 8,  x: 32, y: 53 },
+    { id: "mf2", title: "Midfield",             num: 9,  x: 68, y: 53 },
+    { id: "rwf", title: "Right Wing Forward",   num: 10, x: 18, y: 68 },
+    { id: "chf", title: "Centre Half Forward",  num: 11, x: 50, y: 68 },
+    { id: "lwf", title: "Left Wing Forward",    num: 12, x: 82, y: 68 },
+    { id: "rcf", title: "Right Corner Forward", num: 13, x: 18, y: 83, x13: 32 },
+    { id: "ff",  title: "Full Forward",         num: 14, x: 50, y: 83, only15: true },
+    { id: "lcf", title: "Left Corner Forward",  num: 15, x: 82, y: 83, x13: 68 }
+  ];
+  const BY_ID = {};
+  SLOTS.forEach(function (s) { BY_ID[s.id] = s; });
 
-      const STORAGE_KEY = "gaa-lineout-v2";
-      const OLD_KEY = "gaa-lineout-v1";
-      const COLOUR_RE = /^#[0-9a-f]{6}$/i;
+  const STORAGE_KEY = "gaa-lineout-v2";
+  const OLD_KEY = "gaa-lineout-v1";
+  const COLOUR_RE = /^#[0-9a-f]{6}$/i;
 
-      // ---------- State ----------
-      function defaultState() {
-        const slots = {};
-        SLOTS.forEach(function (s) { slots[s.id] = { name: "", num: String(s.num) }; });
-        return {
-          mode: 15, team: "", opp: "", fixture: "",
-          main: "#1a1a1a", trim: "#d6283a", gk: "#d6283a", gkTrim: "#ffffff",
-          arrowColour: "#ffd23f",
-          ball: { show: true, x: 50, y: 50 },
-          arrows: {}, // slot id -> [{ dx, dy }] offsets from the player, in % of the pitch
-          // opponents: [],
-          slots: slots,
-        };
-      }
+  // ---------- State ----------
+  function defaultState() {
+    const slots = {};
+    SLOTS.forEach(function (s) { slots[s.id] = { name: "", num: String(s.num) }; });
+    return {
+      mode: 15, team: "", opp: "", fixture: "",
+      main: "#1a1a1a", trim: "#d6283a", gk: "#d6283a", gkTrim: "#ffffff",
+      arrowColour: "#ffd23f",
+      oppMain: "#ffffff", oppTrim: "#1f4fbf",
+      opps: [], // opposition players: { id, x, y, num, name, arrows }
+      ball: { show: true, x: 50, y: 50, arrows: [], run: null },
+      runs: {}, // slot id -> { dx, dy, c }: the one movement arrow each player can have
+      arrows: {}, // slot id -> [{ dx, dy, c }] offsets from the player in % of the pitch, plus the arrow's own colour
+      slots: slots
+    };
+  }
 
-      function str(v, fallback) { return typeof v === "string" ? v : fallback; }
+  function str(v, fallback) { return typeof v === "string" ? v : fallback; }
 
-      function loadState() {
-        const st = defaultState();
-        try {
-          let raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) {
-            const s = JSON.parse(raw);
-            st.mode = s.mode === 13 ? 13 : 15;
-            st.team = str(s.team, "");
-            st.opp = str(s.opp, "");
-            st.fixture = str(s.fixture, "");
-            ["main", "trim", "gk"].forEach(function (k) { if (COLOUR_RE.test(s[k])) st[k] = s[k]; });
-            st.gkTrim = COLOUR_RE.test(s.gkTrim) ? s.gkTrim : contrast(st.gk); // older saves had it automatic
-            if (COLOUR_RE.test(s.arrowColour)) st.arrowColour = s.arrowColour;
-            if (s.ball && isFinite(s.ball.x) && isFinite(s.ball.y)) {
-              st.ball = { show: s.ball.show !== false, x: clamp(Number(s.ball.x), 0, 100), y: clamp(Number(s.ball.y), 0, 100) };
-            }
-            // if (Array.isArray(s.opponents)) {
-            //   st.opponents = s.opponents
-            //     .filter(function (p) {
-            //       return p && isFinite(p.x) && isFinite(p.y);
-            //     })
-            //     .slice(0, 15)
-            //     .map(function (p, i) {
-            //       return {
-            //         id: p.id || "opp" + (i + 1),
-            //         name: str(p.name, ""),
-            //         num: str(p.num, String(i + 1)),
-            //         x: clamp(Number(p.x), 0, 100),
-            //         y: clamp(Number(p.y), 0, 100)
-            //       };
-            //     });
-            // }
-            if (s.arrows && typeof s.arrows === "object") {
-              SLOTS.forEach(function (d) {
-                const list = s.arrows[d.id];
-                if (Array.isArray(list)) {
-                  st.arrows[d.id] = list.filter(function (a) {
-                    return a && isFinite(a.dx) && isFinite(a.dy);
-                  }).map(function (a) { return { dx: Number(a.dx), dy: Number(a.dy) }; });
-                }
-              });
-            }
-            SLOTS.forEach(function (d) {
-              const p = s.slots && s.slots[d.id];
-              if (p) { st.slots[d.id].name = str(p.name, ""); st.slots[d.id].num = str(p.num, st.slots[d.id].num); }
-            });
-            return st;
-          }
-          // Carry names and numbers over from the first version of this page
-          raw = localStorage.getItem(OLD_KEY);
-          if (raw) {
-            const old = JSON.parse(raw);
-            st.mode = old.mode === 13 ? 13 : 15;
-            st.team = str(old.teamName, "");
-            const p15 = old.players && old.players["15"];
-            if (p15) {
-              SLOTS.forEach(function (d) {
-                const p = p15[d.id];
-                if (p) { st.slots[d.id].name = str(p.name, ""); st.slots[d.id].num = str(p.num, st.slots[d.id].num); }
-              });
-            }
-          }
-        } catch (e) { /* storage unavailable or corrupt */ }
+  let oppSeq = 0;
+  function newOppId() { oppSeq += 1; return "o" + oppSeq; }
+
+  function parseRun(a, fallbackColour) { return parseArrows([a], fallbackColour)[0] || null; }
+
+  function parseArrows(list, fallbackColour) {
+    if (!Array.isArray(list)) return [];
+    return list.filter(function (a) {
+      return a && isFinite(a.dx) && isFinite(a.dy);
+    }).map(function (a) {
+      return { dx: Number(a.dx), dy: Number(a.dy), c: COLOUR_RE.test(a.c) ? a.c : fallbackColour };
+    });
+  }
+
+  function loadState() {
+    const st = defaultState();
+    try {
+      let raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const s = JSON.parse(raw);
+        st.mode = s.mode === 13 ? 13 : 15;
+        st.team = str(s.team, "");
+        st.opp = str(s.opp, "");
+        st.fixture = str(s.fixture, "");
+        ["main", "trim", "gk"].forEach(function (k) { if (COLOUR_RE.test(s[k])) st[k] = s[k]; });
+        st.gkTrim = COLOUR_RE.test(s.gkTrim) ? s.gkTrim : contrast(st.gk); // older saves had it automatic
+        if (COLOUR_RE.test(s.arrowColour)) st.arrowColour = s.arrowColour;
+        if (s.ball && isFinite(s.ball.x) && isFinite(s.ball.y)) {
+          st.ball = { show: s.ball.show !== false, x: clamp(Number(s.ball.x), 0, 100), y: clamp(Number(s.ball.y), 0, 100),
+            arrows: parseArrows(s.ball.arrows, COLOUR_RE.test(s.arrowColour) ? s.arrowColour : st.arrowColour),
+            run: parseRun(s.ball.run, st.arrowColour) };
+        }
+        if (s.arrows && typeof s.arrows === "object") {
+          SLOTS.forEach(function (d) {
+            if (Array.isArray(s.arrows[d.id])) st.arrows[d.id] = parseArrows(s.arrows[d.id], st.arrowColour);
+          });
+        }
+        if (COLOUR_RE.test(s.oppMain)) st.oppMain = s.oppMain;
+        if (COLOUR_RE.test(s.oppTrim)) st.oppTrim = s.oppTrim;
+        if (Array.isArray(s.opps)) {
+          st.opps = s.opps.filter(function (o) {
+            return o && isFinite(o.x) && isFinite(o.y);
+          }).slice(0, 15).map(function (o) {
+            return {
+              id: newOppId(),
+              x: clamp(Number(o.x), 0, 100), y: clamp(Number(o.y), 0, 100),
+              num: str(o.num, "").replace(/[^0-9]/g, "").slice(0, 2),
+              name: str(o.name, ""),
+              arrows: parseArrows(o.arrows, st.arrowColour),
+              run: parseRun(o.run, st.arrowColour)
+            };
+          });
+        }
+        if (s.runs && typeof s.runs === "object") {
+          SLOTS.forEach(function (d) {
+            const r = parseRun(s.runs[d.id], st.arrowColour);
+            if (r) st.runs[d.id] = r;
+          });
+        }
+        SLOTS.forEach(function (d) {
+          const p = s.slots && s.slots[d.id];
+          if (p) { st.slots[d.id].name = str(p.name, ""); st.slots[d.id].num = str(p.num, st.slots[d.id].num); }
+        });
         return st;
       }
-
-      const state = loadState();
-
-      function save() {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* ignore */ }
+      // Carry names and numbers over from the first version of this page
+      raw = localStorage.getItem(OLD_KEY);
+      if (raw) {
+        const old = JSON.parse(raw);
+        st.mode = old.mode === 13 ? 13 : 15;
+        st.team = str(old.teamName, "");
+        const p15 = old.players && old.players["15"];
+        if (p15) {
+          SLOTS.forEach(function (d) {
+            const p = p15[d.id];
+            if (p) { st.slots[d.id].name = str(p.name, ""); st.slots[d.id].num = str(p.num, st.slots[d.id].num); }
+          });
+        }
       }
+    } catch (e) { /* storage unavailable or corrupt */ }
+    return st;
+  }
 
-      // ---------- Elements ----------
-      const $ = function (id) { return document.getElementById(id); };
-      const el = {
-        pitch: $("pitch"), tokens: $("tokens"), count: $("count"),
-        modeRadios: document.querySelectorAll('input[name="mode"]'),
-        titleLine: $("titleLine"), fixtureLine: $("fixtureLine"),
-        team: $("teamName"), opp: $("oppName"), fixture: $("fixtureInfo"),
-        main: $("colourMain"), trim: $("colourTrim"), gk: $("colourGK"), gkTrim: $("colourGKTrim"),
-        clearAll: $("clearAll"), share: $("shareBtn"),
-        drawBtn: $("drawBtn"), drawBar: $("drawBar"), arrowColour: $("arrowColour"),
-        clearArrows: $("clearArrows"), arrows: $("arrows"), 
-        // addOpponentBtn: $("addOpponentBtn"),
-        ball: $("ball"), ballBtn: $("ballBtn"),
-        moveBtn: $("moveBtn"), moveBar: $("moveBar"), resetMoves: $("resetMoves"),
-        sheet: $("sheet"), cardTitle: $("cardTitle"), cardProgress: $("cardProgress"),
-        cardName: $("cardName"), cardNum: $("cardNum"), cardWarn: $("cardWarn"),
-        cardClear: $("cardClear"), cardNext: $("cardNext"), cardClose: $("cardClose")
+  const state = loadState();
+
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* ignore */ }
+  }
+
+  // ---------- Elements ----------
+  const $ = function (id) { return document.getElementById(id); };
+  const el = {
+    pitch: $("pitch"), tokens: $("tokens"), count: $("count"),
+    modeRadios: document.querySelectorAll('input[name="mode"]'),
+    titleLine: $("titleLine"), fixtureLine: $("fixtureLine"),
+    team: $("teamName"), opp: $("oppName"), fixture: $("fixtureInfo"),
+    main: $("colourMain"), trim: $("colourTrim"), gk: $("colourGK"), gkTrim: $("colourGKTrim"),
+    clearAll: $("clearAll"), saveImg: $("saveImgBtn"),
+    imgSheet: $("imgSheet"), imgPreview: $("imgPreview"), imgDownload: $("imgDownload"), imgClose: $("imgClose"),
+    drawBtn: $("drawBtn"), drawBar: $("drawBar"), arrowColour: $("arrowColour"),
+    clearArrows: $("clearArrows"), arrows: $("arrows"),
+    ball: $("ball"), ballBtn: $("ballBtn"),
+    moveBtn: $("moveBtn"), moveBar: $("moveBar"), resetMoves: $("resetMoves"),
+    sheet: $("sheet"), cardTitle: $("cardTitle"), cardProgress: $("cardProgress"),
+    cardName: $("cardName"), cardNum: $("cardNum"), cardWarn: $("cardWarn"),
+    cardClear: $("cardClear"), cardNext: $("cardNext"), cardClose: $("cardClose"),
+    addOpp: $("addOpp"), clearOpps: $("clearOpps"), oppMain: $("colourOpp"), oppTrim: $("colourOppTrim"),
+    oppSheet: $("oppSheet"), oppTitle: $("oppTitle"), oppCardName: $("oppCardName"), oppCardNum: $("oppCardNum"),
+    oppRemove: $("oppRemove"), oppDone: $("oppDone"), oppClose: $("oppClose")
+  };
+  const MAX_OPPS = 15;
+  let currentOpp = null; // opponent open in the opponent card
+  function findOpp(id) { return state.opps.find(function (o) { return o.id === id; }); }
+  el.playBtn = $("playBtn");
+  el.gifBtn = $("gifBtn");
+  el.vidBtn = $("vidBtn");
+  el.vidPreview = $("vidPreview");
+  el.imgShare = $("imgShare");
+  el.imgTitle = $("imgTitle");
+  el.imgHint = $("imgHint");
+  let exportBusy = false;
+
+  // ---------- Play: run everyone along their arrows ----------
+  // Everyone with a movement arrow runs it at the same time, ending at the arrow's tip.
+  const STEP_MS = 1200;
+  const play = { state: "idle", raf: 0 }; // idle | playing | done
+
+  function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+
+  function hasMoves() {
+    return visibleSlots().some(function (s) { return !!state.runs[s.id]; }) ||
+      state.opps.some(function (o) { return !!o.run; }) ||
+      (state.ball.show && !!state.ball.run);
+  }
+
+  function movers() {
+    const list = [];
+    function add(node, origin, run) {
+      if (!node || !run) return;
+      const arrows = [run];
+      list.push({
+        el: node, origin: origin,
+        pts: arrows.map(function (a) {
+          return { x: clamp(origin.x + a.dx, 0, 100), y: clamp(origin.y + a.dy, 0, 100) };
+        })
+      });
+    }
+    visibleSlots().forEach(function (s) {
+      add(el.tokens.querySelector('[data-id="' + s.id + '"]'), pos(s), state.runs[s.id]);
+    });
+    state.opps.forEach(function (o) {
+      add(el.tokens.querySelector('[data-opp="' + o.id + '"]'), { x: o.x, y: o.y }, o.run);
+    });
+    if (state.ball.show) add(el.ball, { x: state.ball.x, y: state.ball.y }, state.ball.run);
+    return list;
+  }
+
+  function updatePlayBtn() {
+    if (play.state !== "idle") return;
+    el.playBtn.innerHTML = "&#9654; Play";
+    el.playBtn.disabled = !hasMoves();
+    if (!exportBusy) { el.gifBtn.disabled = !hasMoves(); el.vidBtn.disabled = !hasMoves(); }
+  }
+
+  // Where everyone is t ms into the run (t = null: their starting spots). Used for the GIF and video.
+  function runAt(origin, run, t) {
+    if (!run || t === null) return { x: origin.x, y: origin.y };
+    const e = ease(clamp(t / STEP_MS, 0, 1));
+    const tx = clamp(origin.x + run.dx, 0, 100), ty = clamp(origin.y + run.dy, 0, 100);
+    return { x: origin.x + (tx - origin.x) * e, y: origin.y + (ty - origin.y) * e };
+  }
+  function positionsAt(t) {
+    return {
+      slot: function (s) { return runAt(pos(s), state.runs[s.id], t); },
+      opp: function (o) { return runAt({ x: o.x, y: o.y }, o.run, t); },
+      ball: function () { return runAt({ x: state.ball.x, y: state.ball.y }, state.ball.run, t); }
+    };
+  }
+
+  // Ends playback; callers re-render the tokens to put everyone back
+  function stopPlay() {
+    cancelAnimationFrame(play.raf);
+    play.state = "idle";
+    el.pitch.classList.remove("playing");
+    renderBall();
+    updatePlayBtn();
+  }
+
+  function startPlay() {
+    if (drawMode) setDrawMode(false);
+    closeCard();
+    closeOpp();
+    const list = movers();
+    if (!list.length) return;
+    const steps = Math.max.apply(null, list.map(function (m) { return m.pts.length; }));
+    const total = steps * STEP_MS;
+    play.state = "playing";
+    el.pitch.classList.add("playing");
+    el.playBtn.textContent = "Playing\u2026";
+    el.playBtn.disabled = true;
+    const t0 = performance.now();
+    function frame(now) {
+      // the first frame time can be slightly earlier than t0, so never let t go below 0
+      const t = clamp(now - t0, 0, total);
+      list.forEach(function (m) {
+        const n = m.pts.length, k = Math.floor(t / STEP_MS);
+        let x, y;
+        if (k >= n) { x = m.pts[n - 1].x; y = m.pts[n - 1].y; }
+        else {
+          const from = k === 0 ? m.origin : m.pts[k - 1], to = m.pts[k];
+          const e = ease((t - k * STEP_MS) / STEP_MS);
+          x = from.x + (to.x - from.x) * e;
+          y = from.y + (to.y - from.y) * e;
+        }
+        m.el.style.left = x + "%";
+        m.el.style.top = y + "%";
+      });
+      if (t < total) { play.raf = requestAnimationFrame(frame); return; }
+      play.state = "done";
+      el.playBtn.innerHTML = "&#8634; Reset";
+      el.playBtn.disabled = false;
+    }
+    play.raf = requestAnimationFrame(frame);
+  }
+
+  el.playBtn.addEventListener("click", function () {
+    if (play.state === "done") { stopPlay(); renderTokens(); return; }
+    if (play.state === "idle") startPlay();
+  });
+
+  let currentId = null; // slot open in the card
+
+  // "Move players" mode: temporary positions that are thrown away when the mode is switched off
+  let moveMode = false;
+  let moved = {}; // slot id -> { x, y } in % of the pitch
+  function home(s) { return { x: state.mode === 13 && s.x13 !== undefined ? s.x13 : s.x, y: s.y }; }
+  function pos(s) { return moved[s.id] || home(s); }
+
+  // ---------- Helpers ----------
+  function visibleSlots() {
+    return SLOTS.filter(function (s) { return state.mode === 15 || !s.only15; });
+  }
+
+  function contrast(hex) {
+    const r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+    return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.6 ? "#111111" : "#ffffff";
+  }
+
+  function applyColours() {
+    const root = document.documentElement.style;
+    root.setProperty("--jf", state.main);
+    root.setProperty("--jt", state.trim);
+    root.setProperty("--gkf", state.gk);
+    root.setProperty("--gkt", state.gkTrim);
+    root.setProperty("--of", state.oppMain);
+    root.setProperty("--ot", state.oppTrim);
+  }
+
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const JERSEY =
+    '<svg viewBox="0 0 100 100" aria-hidden="true">' +
+    '<path class="body" d="M31 8 L8 20 L1 44 L21 50 L25 42 L25 93 L75 93 L75 42 L79 50 L99 44 L92 20 L69 8 Q50 24 31 8 Z"/>' +
+    '<path class="trim" d="M31 8 Q50 24 69 8"/>' +
+    '<path class="trim" d="M3 41 L22 47"/>' +
+    '<path class="trim" d="M97 41 L78 47"/>' +
+    '<text class="num" x="50" y="66"></text>' +
+    "</svg>";
+
+  // ---------- Rendering ----------
+  function renderTitle() {
+    const team = state.team.trim() || "Your team";
+    const opp = state.opp.trim();
+    el.titleLine.textContent = opp ? team + " vs " + opp : team;
+    el.fixtureLine.textContent = state.fixture.trim();
+  }
+
+  function renderCount() {
+    const vis = visibleSlots();
+    const named = vis.filter(function (s) { return state.slots[s.id].name.trim() !== ""; }).length;
+    el.count.textContent = named + " of " + vis.length;
+  }
+
+  function renderTokens() {
+    if (play.state !== "idle") stopPlay(); // any change puts everyone back in place
+    el.tokens.innerHTML = "";
+    visibleSlots().forEach(function (s) {
+      const p = state.slots[s.id];
+      const t = document.createElement("div");
+      t.className = "token" + (s.id === "gk" ? " gk" : "") + (s.id === currentId ? " active" : "");
+      t.dataset.id = s.id;
+      const at = pos(s);
+      t.style.left = at.x + "%";
+      t.style.top = at.y + "%";
+      t.tabIndex = 0;
+      t.setAttribute("role", "button");
+      t.setAttribute("aria-label", s.title + ": " + (p.name.trim() || "empty"));
+      t.innerHTML = JERSEY;
+      t.querySelector(".num").textContent = p.num.trim();
+      const n = document.createElement("div");
+      const nm = p.name.trim();
+      n.className = "name" + (nm ? "" : " empty");
+      n.textContent = nm || "Add name";
+      t.appendChild(n);
+      t.addEventListener("pointerdown", function (e) { onPointerDown(e, s.id, t); });
+      t.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openCard(s.id); }
+      });
+      el.tokens.appendChild(t);
+    });
+    state.opps.forEach(function (o) {
+      const t = document.createElement("div");
+      t.className = "token opp" + (o.id === currentOpp ? " active" : "");
+      t.dataset.opp = o.id;
+      t.style.left = o.x + "%";
+      t.style.top = o.y + "%";
+      t.tabIndex = 0;
+      t.setAttribute("role", "button");
+      const nm = o.name.trim();
+      t.setAttribute("aria-label", "Opponent" + (o.num ? " number " + o.num : "") + (nm ? ": " + nm : ""));
+      t.innerHTML = JERSEY;
+      t.querySelector(".num").textContent = o.num;
+      if (nm) {
+        const n = document.createElement("div");
+        n.className = "name";
+        n.textContent = nm;
+        t.appendChild(n);
+      }
+      t.addEventListener("pointerdown", function (e) { onOppPointerDown(e, o, t); });
+      t.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openOpp(o.id); }
+      });
+      el.tokens.appendChild(t);
+    });
+    el.addOpp.disabled = state.opps.length >= MAX_OPPS;
+    el.clearOpps.disabled = state.opps.length === 0;
+    renderCount();
+    renderArrows();
+  }
+
+  // ---------- Player card ----------
+  function dupWarning(id) {
+    const num = state.slots[id].num.trim();
+    if (num === "") return "";
+    const other = visibleSlots().find(function (s) { return s.id !== id && state.slots[s.id].num.trim() === num; });
+    if (!other) return "";
+    const who = state.slots[other.id].name.trim();
+    return "Number " + num + " is already used" + (who ? " by " + who : " at " + other.title) + ".";
+  }
+
+  function fillCard() {
+    const vis = visibleSlots();
+    const idx = vis.findIndex(function (s) { return s.id === currentId; });
+    const s = BY_ID[currentId];
+    const p = state.slots[currentId];
+    el.cardTitle.textContent = s.title;
+    el.cardProgress.textContent = (idx + 1) + " of " + vis.length;
+    el.cardNext.textContent = idx === vis.length - 1 ? "Done" : "Next player";
+    el.cardName.value = p.name;
+    el.cardNum.value = p.num;
+    updateWarning();
+  }
+
+  function updateWarning() {
+    const msg = dupWarning(currentId);
+    el.cardWarn.hidden = msg === "";
+    el.cardWarn.textContent = msg;
+  }
+
+  function openCard(id) {
+    if (!el.oppSheet.hidden) { el.oppSheet.hidden = true; currentOpp = null; }
+    currentId = id;
+    el.sheet.hidden = false;
+    fillCard();
+    renderTokens();
+    el.cardName.focus();
+    el.cardName.select();
+  }
+
+  function closeCard() {
+    if (el.sheet.hidden) return;
+    el.sheet.hidden = true;
+    currentId = null;
+    renderTokens();
+  }
+
+  function step(delta) {
+    const vis = visibleSlots();
+    const idx = vis.findIndex(function (s) { return s.id === currentId; });
+    const next = idx + delta;
+    if (next < 0) return;
+    if (next >= vis.length) { closeCard(); return; }
+    openCard(vis[next].id);
+  }
+
+  el.cardName.addEventListener("input", function () {
+    state.slots[currentId].name = el.cardName.value;
+    save(); renderTokens();
+  });
+  el.cardNum.addEventListener("input", function () {
+    const clean = el.cardNum.value.replace(/[^0-9]/g, "");
+    if (clean !== el.cardNum.value) el.cardNum.value = clean;
+    state.slots[currentId].num = clean;
+    save(); renderTokens(); updateWarning();
+  });
+  [el.cardName, el.cardNum].forEach(function (inp) {
+    inp.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); step(e.shiftKey ? -1 : 1); }
+    });
+  });
+  el.cardNext.addEventListener("click", function () { step(1); });
+  el.cardClose.addEventListener("click", closeCard);
+  el.cardClear.addEventListener("click", function () {
+    state.slots[currentId].name = "";
+    state.slots[currentId].num = "";
+    save(); fillCard(); renderTokens();
+    el.cardName.focus();
+  });
+  el.sheet.addEventListener("pointerdown", function (e) { if (e.target === el.sheet) closeCard(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeCard(); });
+
+  // Swipe left / right on the card to move between players
+  (function () {
+    const card = el.sheet.querySelector(".card");
+    let sx = 0, sy = 0;
+    card.addEventListener("touchstart", function (e) {
+      sx = e.changedTouches[0].clientX; sy = e.changedTouches[0].clientY;
+    }, { passive: true });
+    card.addEventListener("touchend", function (e) {
+      const dx = e.changedTouches[0].clientX - sx;
+      const dy = e.changedTouches[0].clientY - sy;
+      if (Math.abs(dx) > 70 && Math.abs(dy) < 40) step(dx < 0 ? 1 : -1);
+    }, { passive: true });
+  })();
+
+  // ---------- Arrows ----------
+  // Each arrow belongs to a player and is stored as an offset from that player's position,
+  // so it travels with them when two players are swapped.
+  let drawMode = false;
+  const PW = 623, PH = 928;              // pitch drawing units (match the SVG viewBox)
+  const START_R = 34, BALL_R = 26, HEAD_L = 26, HEAD_W = 26;
+
+  function svgEl(name, attrs) {
+    const n = document.createElementNS(SVG_NS, name);
+    Object.keys(attrs).forEach(function (k) { n.setAttribute(k, attrs[k]); });
+    return n;
+  }
+
+  // Returns { group, hit } for an arrow from (sx, sy) to (ex, ey) in drawing units, or null if too short.
+  const RUN_DASH = "14 10";
+  function buildArrow(sx, sy, ex, ey, colour, startR, dashed) {
+    const r0 = startR || START_R;
+    const dx = ex - sx, dy = ey - sy, len = Math.hypot(dx, dy);
+    if (len < r0 + HEAD_L + 6) return null;
+    const ux = dx / len, uy = dy / len, nx = -uy, ny = ux;
+    const x0 = sx + ux * r0, y0 = sy + uy * r0;
+    const bx = ex - ux * HEAD_L, by = ey - uy * HEAD_L;
+    const head = ex + "," + ey + " " +
+      (bx + nx * HEAD_W / 2) + "," + (by + ny * HEAD_W / 2) + " " +
+      (bx - nx * HEAD_W / 2) + "," + (by - ny * HEAD_W / 2);
+    const g = svgEl("g", {});
+    g.appendChild(svgEl("line", { x1: x0, y1: y0, x2: bx + ux * 2, y2: by + uy * 2,
+      stroke: "#000", "stroke-opacity": "0.35", "stroke-width": 11, "stroke-linecap": "round",
+      "stroke-dasharray": dashed ? RUN_DASH : "none" }));
+    g.appendChild(svgEl("line", { x1: x0, y1: y0, x2: bx + ux * 2, y2: by + uy * 2,
+      stroke: colour, "stroke-width": 6, "stroke-linecap": "round",
+      "stroke-dasharray": dashed ? RUN_DASH : "none" }));
+    g.appendChild(svgEl("polygon", { points: head, fill: colour,
+      stroke: "rgba(0,0,0,0.35)", "stroke-width": 3, "stroke-linejoin": "round" }));
+    const hit = svgEl("line", { x1: x0, y1: y0, x2: ex, y2: ey, class: "hit" });
+    return { group: g, hit: hit };
+  }
+
+  function addArrowEl(a, at, startR, dashed, onDelete) {
+    const built = buildArrow(at.x * PW / 100, at.y * PH / 100, (at.x + a.dx) * PW / 100, (at.y + a.dy) * PH / 100,
+      a.c || state.arrowColour, startR, dashed);
+    if (!built) return;
+    built.hit.addEventListener("pointerdown", function (e) {
+      if (!drawMode) return;
+      e.preventDefault();
+      e.stopPropagation();
+      onDelete();
+      save();
+      renderArrows();
+    });
+    el.arrows.appendChild(built.group);
+    el.arrows.appendChild(built.hit);
+  }
+  function addArrowEls(list, at, startR) {
+    list.forEach(function (a, i) { addArrowEl(a, at, startR, false, function () { list.splice(i, 1); }); });
+  }
+
+  function renderArrows() {
+    if (play.state !== "idle") { stopPlay(); renderTokens(); return; }
+    el.arrows.innerHTML = "";
+    visibleSlots().forEach(function (s) {
+      addArrowEls(state.arrows[s.id] || [], pos(s));
+      if (state.runs[s.id]) addArrowEl(state.runs[s.id], pos(s), 0, true, function () { delete state.runs[s.id]; });
+    });
+    state.opps.forEach(function (o) {
+      addArrowEls(o.arrows, { x: o.x, y: o.y });
+      if (o.run) addArrowEl(o.run, { x: o.x, y: o.y }, 0, true, function () { o.run = null; });
+    });
+    if (state.ball.show) {
+      const bp = { x: state.ball.x, y: state.ball.y };
+      addArrowEls(state.ball.arrows, bp, BALL_R);
+      if (state.ball.run) addArrowEl(state.ball.run, bp, BALL_R, true, function () { state.ball.run = null; });
+    }
+    updatePlayBtn();
+  }
+
+  // Which kind of arrow the next drag draws: "note" (any number) or "move" (one per entity, used by Play)
+  let arrowKind = "note";
+  // origin: { x, y } in % of the pitch; target.notes() returns the list for ordinary arrows,
+  // target.setRun(a) replaces the entity's movement arrow
+  function startArrow(e, tokenEl, origin, target, onTap, startR) {
+    const dashed = arrowKind === "move";
+    const r0 = startR || START_R;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    e.preventDefault();
+    const pid = e.pointerId;
+    const s = origin;
+    const startX = e.clientX, startY = e.clientY;
+    let last = { x: s.x, y: s.y, cx: startX, cy: startY };
+    const preview = svgEl("g", {});
+    el.arrows.appendChild(preview);
+    try { tokenEl.setPointerCapture(pid); } catch (err) { /* ignore */ }
+
+    function toPitch(ev) {
+      const r = el.pitch.getBoundingClientRect();
+      return {
+        x: clamp(((ev.clientX - r.left) / r.width) * 100, 0, 100),
+        y: clamp(((ev.clientY - r.top) / r.height) * 100, 0, 100),
+        cx: ev.clientX, cy: ev.clientY
       };
+    }
+    function onMove(ev) {
+      if (ev.pointerId !== pid) return;
+      last = toPitch(ev);
+      preview.innerHTML = "";
+      const b = buildArrow(s.x * PW / 100, s.y * PH / 100, last.x * PW / 100, last.y * PH / 100, state.arrowColour, r0, dashed);
+      if (b) preview.appendChild(b.group);
+    }
+    function finish(ev, completed) {
+      if (ev.pointerId !== pid) return;
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onCancel);
+      preview.remove();
+      if (!completed) return;
+      const movedPx = Math.hypot(last.cx - startX, last.cy - startY);
+      if (movedPx < 12) { onTap(); return; } // a plain tap still opens the player card
+      const lenUnits = Math.hypot((last.x - s.x) * PW / 100, (last.y - s.y) * PH / 100);
+      if (lenUnits < r0 + HEAD_L + 6) return; // too short to draw
+      const a = { dx: last.x - s.x, dy: last.y - s.y, c: state.arrowColour };
+      if (dashed) target.setRun(a); else target.notes().push(a);
+      save();
+      renderArrows();
+    }
+    function onUp(ev) { finish(ev, true); }
+    function onCancel(ev) { finish(ev, false); }
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onCancel);
+  }
 
-      let currentId = null; // slot open in the card
+  // ---------- Move players mode: drag a player anywhere ----------
+  // Drag a token anywhere. onPos(x, y) gets each new position; onTap() runs for a plain tap.
+  function dragAnywhere(e, tokenEl, onPos, onTap, onDone) {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    e.preventDefault();
+    const pid = e.pointerId;
+    const startX = e.clientX, startY = e.clientY;
+    const rect = el.pitch.getBoundingClientRect();
+    let dragging = false;
+    try { tokenEl.setPointerCapture(pid); } catch (err) { /* ignore */ }
 
-      // "Move players" mode: temporary positions that are thrown away when the mode is switched off
-      let moveMode = false;
-      let moved = {}; // slot id -> { x, y } in % of the pitch
-      function pos(s) { return moved[s.id] || { x: s.x, y: s.y }; }
-
-      // ---------- Helpers ----------
-      function visibleSlots() {
-        return SLOTS.filter(function (s) { return state.mode === 15 || !s.only15; });
+    function onMove(ev) {
+      if (ev.pointerId !== pid) return;
+      if (!dragging) {
+        if (Math.hypot(ev.clientX - startX, ev.clientY - startY) < 5) return;
+        dragging = true;
+        tokenEl.classList.add("dragging");
       }
+      const x = clamp(((ev.clientX - rect.left) / rect.width) * 100, 4, 96);
+      const y = clamp(((ev.clientY - rect.top) / rect.height) * 100, 3, 97);
+      onPos(x, y);
+      tokenEl.style.left = x + "%";
+      tokenEl.style.top = y + "%";
+      renderArrows(); // the player's arrows travel with them
+    }
+    function end(ev, completed) {
+      if (ev.pointerId !== pid) return;
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onCancel);
+      tokenEl.classList.remove("dragging");
+      if (dragging && onDone) onDone();
+      if (!dragging && completed) onTap(); // a plain tap still opens the card
+    }
+    function onUp(ev) { end(ev, true); }
+    function onCancel(ev) { end(ev, false); }
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onCancel);
+  }
 
-      function contrast(hex) {
-        const r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
-        return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.6 ? "#111111" : "#ffffff";
-      }
+  function startFreeMove(e, id, tokenEl) {
+    dragAnywhere(e, tokenEl, function (x, y) { moved[id] = { x: x, y: y }; }, function () { openCard(id); });
+  }
 
-      function applyColours() {
-        const root = document.documentElement.style;
-        root.setProperty("--jf", state.main);
-        root.setProperty("--jt", state.trim);
-        root.setProperty("--gkf", state.gk);
-        root.setProperty("--gkt", state.gkTrim);
-      }
+  // ---------- Opposition players ----------
+  function onOppPointerDown(e, o, tokenEl) {
+    if (drawMode) {
+      startArrow(e, tokenEl, { x: o.x, y: o.y }, {
+        notes: function () { return o.arrows; },
+        setRun: function (a) { o.run = a; }
+      }, function () { openOpp(o.id); });
+      return;
+    }
+    dragAnywhere(e, tokenEl,
+      function (x, y) { o.x = Math.round(x * 10) / 10; o.y = Math.round(y * 10) / 10; },
+      function () { openOpp(o.id); },
+      save);
+  }
 
-      function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function openOpp(id) {
+    const o = findOpp(id);
+    if (!o) return;
+    if (!el.sheet.hidden) { el.sheet.hidden = true; currentId = null; }
+    currentOpp = id;
+    el.oppSheet.hidden = false;
+    el.oppTitle.textContent = "Opponent" + (o.num ? " #" + o.num : "");
+    el.oppCardName.value = o.name;
+    el.oppCardNum.value = o.num;
+    renderTokens();
+    el.oppCardName.focus();
+  }
+  function closeOpp() {
+    if (el.oppSheet.hidden) return;
+    el.oppSheet.hidden = true;
+    currentOpp = null;
+    renderTokens();
+  }
+  el.oppCardName.addEventListener("input", function () {
+    const o = findOpp(currentOpp); if (!o) return;
+    o.name = el.oppCardName.value;
+    save(); renderTokens();
+  });
+  el.oppCardNum.addEventListener("input", function () {
+    const o = findOpp(currentOpp); if (!o) return;
+    const clean = el.oppCardNum.value.replace(/[^0-9]/g, "");
+    if (clean !== el.oppCardNum.value) el.oppCardNum.value = clean;
+    o.num = clean;
+    el.oppTitle.textContent = "Opponent" + (clean ? " #" + clean : "");
+    save(); renderTokens();
+  });
+  [el.oppCardName, el.oppCardNum].forEach(function (inp) {
+    inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); closeOpp(); } });
+  });
+  el.oppDone.addEventListener("click", closeOpp);
+  el.oppClose.addEventListener("click", closeOpp);
+  el.oppSheet.addEventListener("pointerdown", function (e) { if (e.target === el.oppSheet) closeOpp(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeOpp(); });
+  el.oppRemove.addEventListener("click", function () {
+    state.opps = state.opps.filter(function (o) { return o.id !== currentOpp; });
+    el.oppSheet.hidden = true;
+    currentOpp = null;
+    save(); renderTokens();
+  });
 
-      const SVG_NS = "http://www.w3.org/2000/svg";
-      const JERSEY =
-        '<svg viewBox="0 0 100 100" aria-hidden="true">' +
-        '<path class="body" d="M31 8 L8 20 L1 44 L21 50 L25 42 L25 93 L75 93 L75 42 L79 50 L99 44 L92 20 L69 8 Q50 24 31 8 Z"/>' +
-        '<path class="trim" d="M31 8 Q50 24 69 8"/>' +
-        '<path class="trim" d="M3 41 L22 47"/>' +
-        '<path class="trim" d="M97 41 L78 47"/>' +
-        '<text class="num" x="50" y="66"></text>' +
-        "</svg>";
+  el.addOpp.addEventListener("click", function () {
+    if (state.opps.length >= MAX_OPPS) return;
+    const n = state.opps.length;
+    const used = state.opps.map(function (o) { return o.num; });
+    let num = 1;
+    while (used.indexOf(String(num)) !== -1) num++;
+    state.opps.push({
+      id: newOppId(),
+      x: 12 + (n % 8) * 10.8, y: 46 + (Math.floor(n / 8) % 2) * 14, // a row across midfield; drag from there
+      num: String(num), name: "", arrows: [], run: null
+    });
+    save(); renderTokens();
+  });
+  el.clearOpps.addEventListener("click", function () {
+    if (!state.opps.length) return;
+    if (!confirmTap(el.clearOpps, "Tap again to remove all")) return;
+    state.opps = [];
+    closeOpp();
+    save(); renderTokens();
+  });
 
-      // ---------- Rendering ----------
-      function renderTitle() {
-        const team = state.team.trim() || "Your team";
-        const opp = state.opp.trim();
-        el.titleLine.textContent = opp ? team + " vs " + opp : team;
-        el.fixtureLine.textContent = state.fixture.trim();
-      }
+  // ---------- Tap, or press-and-hold then drag to swap ----------
+  function blockTouchScroll(e) { e.preventDefault(); }
 
-      function renderCount() {
-        const vis = visibleSlots();
-        const named = vis.filter(function (s) { return state.slots[s.id].name.trim() !== ""; }).length;
-        el.count.textContent = named + " of " + vis.length;
-      }
+  function onPointerDown(e, id, tokenEl) {
+    if (drawMode) {
+      startArrow(e, tokenEl, pos(BY_ID[id]), {
+        notes: function () { return (state.arrows[id] = state.arrows[id] || []); },
+        setRun: function (a) { state.runs[id] = a; }
+      }, function () { openCard(id); });
+      return;
+    }
+    if (moveMode) { startFreeMove(e, id, tokenEl); return; }
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    const pid = e.pointerId;
+    const isTouch = e.pointerType !== "mouse";
+    const startX = e.clientX, startY = e.clientY;
+    let dragging = false, holdTimer = null, target = null;
 
-      function renderTokens() {
-        el.tokens.innerHTML = "";
-        visibleSlots().forEach(function (s) {
-          const p = state.slots[s.id];
-          const t = document.createElement("div");
-          t.className = "token" + (s.id === "gk" ? " gk" : "") + (s.id === currentId ? " active" : "");
-          t.dataset.id = s.id;
-          const at = pos(s);
-          t.style.left = at.x + "%";
-          t.style.top = at.y + "%";
-          t.tabIndex = 0;
-          t.setAttribute("role", "button");
-          t.setAttribute("aria-label", s.title + ": " + (p.name.trim() || "empty"));
-          t.innerHTML = JERSEY;
-          t.querySelector(".num").textContent = p.num.trim();
-          const n = document.createElement("div");
-          const nm = p.name.trim();
-          n.className = "name" + (nm ? "" : " empty");
-          n.textContent = nm || "Add name";
-          t.appendChild(n);
-          t.addEventListener("pointerdown", function (e) { onPointerDown(e, s.id, t); });
-          t.addEventListener("keydown", function (e) {
-            if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openCard(s.id); }
-          });
-          el.tokens.appendChild(t);
-        });
-        renderOpponents();
-        renderCount();
-        renderArrows();
-      }
+    function beginDrag() {
+      dragging = true;
+      tokenEl.classList.add("dragging");
+      try { tokenEl.setPointerCapture(pid); } catch (err) { /* ignore */ }
+      window.addEventListener("touchmove", blockTouchScroll, { passive: false });
+      if (navigator.vibrate) navigator.vibrate(12);
+    }
 
-      // let addOpponentMode = false;
-
-      // function renderOpponents() {
-      //   state.opponents.forEach(function (p) {
-      //     const t = document.createElement("div");
-
-      //     t.className = "token opponent";
-      //     t.dataset.id = p.id;
-
-      //     t.style.left = p.x + "%";
-      //     t.style.top = p.y + "%";
-
-      //     t.tabIndex = 0;
-      //     t.setAttribute("role", "button");
-      //     t.setAttribute("aria-label",
-      //       "Opponent " + p.num + ": " + (p.name || "Unnamed"));
-
-      //     t.innerHTML = JERSEY;
-      //     t.querySelector(".num").textContent = p.num;
-
-      //     const n = document.createElement("div");
-      //     n.className = "name" + (p.name ? "" : " empty");
-      //     n.textContent = p.name || "Opponent";
-
-      //     t.appendChild(n);
-
-      //     t.addEventListener("pointerdown", function (e) {
-      //       e.stopPropagation();
-
-      //       if (moveMode) {
-      //         startOpponentMove(e, p, t);
-      //         return;
-      //       }
-
-      //       if (drawMode) return;
-
-      //       const name = prompt("Opposition player name:", p.name);
-      //       if (name === null) return;
-
-      //       const number = prompt("Opposition player number:", p.num);
-      //       if (number === null) return;
-
-      //       p.name = name;
-      //       p.num = number.replace(/[^0-9]/g, "").slice(0, 2);
-
-      //       save();
-      //       renderTokens();
-      //     });
-
-      //     el.tokens.appendChild(t);
-      //   });
-      // }
-
-      // function startOpponentMove(e, player, tokenEl) {
-      //   if (e.pointerType === "mouse" && e.button !== 0) return;
-
-      //   e.preventDefault();
-
-      //   const pid = e.pointerId;
-      //   const rect = el.pitch.getBoundingClientRect();
-
-      //   try {
-      //     tokenEl.setPointerCapture(pid);
-      //   } catch (err) { }
-
-      //   function onMove(ev) {
-      //     if (ev.pointerId !== pid) return;
-
-      //     player.x = clamp(
-      //       ((ev.clientX - rect.left) / rect.width) * 100,
-      //       4, 96
-      //     );
-
-      //     player.y = clamp(
-      //       ((ev.clientY - rect.top) / rect.height) * 100,
-      //       3, 97
-      //     );
-
-      //     tokenEl.style.left = player.x + "%";
-      //     tokenEl.style.top = player.y + "%";
-      //   }
-
-      //   function onEnd(ev) {
-      //     if (ev.pointerId !== pid) return;
-
-      //     window.removeEventListener("pointermove", onMove);
-      //     window.removeEventListener("pointerup", onEnd);
-      //     window.removeEventListener("pointercancel", onEnd);
-
-      //     save();
-      //     renderTokens();
-      //   }
-
-      //   window.addEventListener("pointermove", onMove);
-      //   window.addEventListener("pointerup", onEnd);
-      //   window.addEventListener("pointercancel", onEnd);
-      // }
-
-      // el.addOpponentBtn.addEventListener("click", function () {
-      //   addOpponentMode = !addOpponentMode;
-
-      //   el.addOpponentBtn.setAttribute(
-      //     "aria-pressed",
-      //     String(addOpponentMode)
-      //   );
-
-      //   el.addOpponentBtn.textContent = addOpponentMode
-      //     ? "Done adding opponents"
-      //     : "Add opponent";
-
-      //   el.pitch.style.cursor = addOpponentMode
-      //     ? "crosshair"
-      //     : "";
-      // });
-
-      // el.pitch.addEventListener("click", function (e) {
-      //   if (!addOpponentMode) return;
-
-      //   if (state.opponents.length >= 15) {
-      //     alert("You can only add 15 opposition players.");
-      //     return;
-      //   }
-
-      //   // Ignore clicks on existing players or the ball.
-      //   if (e.target.closest(".token") || e.target.closest(".ball")) {
-      //     return;
-      //   }
-
-      //   const rect = el.pitch.getBoundingClientRect();
-
-      //   const x = clamp(
-      //     ((e.clientX - rect.left) / rect.width) * 100,
-      //     4, 96
-      //   );
-
-      //   const y = clamp(
-      //     ((e.clientY - rect.top) / rect.height) * 100,
-      //     3, 97
-      //   );
-
-      //   const number = state.opponents.length + 1;
-
-      //   state.opponents.push({
-      //     id: "opp" + Date.now(),
-      //     name: "",
-      //     num: String(number),
-      //     x: x,
-      //     y: y
-      //   });
-
-      //   save();
-      //   renderTokens();
-      // });
-
-      // ---------- Player card ----------
-      function dupWarning(id) {
-        const num = state.slots[id].num.trim();
-        if (num === "") return "";
-        const other = visibleSlots().find(function (s) { return s.id !== id && state.slots[s.id].num.trim() === num; });
-        if (!other) return "";
-        const who = state.slots[other.id].name.trim();
-        return "Number " + num + " is already used" + (who ? " by " + who : " at " + other.title) + ".";
-      }
-
-      function fillCard() {
-        const vis = visibleSlots();
-        const idx = vis.findIndex(function (s) { return s.id === currentId; });
-        const s = BY_ID[currentId];
-        const p = state.slots[currentId];
-        el.cardTitle.textContent = s.title;
-        el.cardProgress.textContent = (idx + 1) + " of " + vis.length;
-        el.cardNext.textContent = idx === vis.length - 1 ? "Done" : "Next player";
-        el.cardName.value = p.name;
-        el.cardNum.value = p.num;
-        updateWarning();
-      }
-
-      function updateWarning() {
-        const msg = dupWarning(currentId);
-        el.cardWarn.hidden = msg === "";
-        el.cardWarn.textContent = msg;
-      }
-
-      function openCard(id) {
-        currentId = id;
-        el.sheet.hidden = false;
-        fillCard();
-        renderTokens();
-        el.cardName.focus();
-        el.cardName.select();
-      }
-
-      function closeCard() {
-        if (el.sheet.hidden) return;
-        el.sheet.hidden = true;
-        currentId = null;
-        renderTokens();
-      }
-
-      function step(delta) {
-        const vis = visibleSlots();
-        const idx = vis.findIndex(function (s) { return s.id === currentId; });
-        const next = idx + delta;
-        if (next < 0) return;
-        if (next >= vis.length) { closeCard(); return; }
-        openCard(vis[next].id);
-      }
-
-      el.cardName.addEventListener("input", function () {
-        state.slots[currentId].name = el.cardName.value;
-        save(); renderTokens();
+    function nearest(ev, rect) {
+      let best = null, bestD = rect.width * 0.1;
+      visibleSlots().forEach(function (s) {
+        if (s.id === id) return;
+        const h = home(s);
+        const cx = rect.left + (h.x / 100) * rect.width;
+        const cy = rect.top + (h.y / 100) * rect.height;
+        const d = Math.hypot(ev.clientX - cx, ev.clientY - cy);
+        if (d < bestD) { bestD = d; best = s.id; }
       });
-      el.cardNum.addEventListener("input", function () {
-        const clean = el.cardNum.value.replace(/[^0-9]/g, "");
-        if (clean !== el.cardNum.value) el.cardNum.value = clean;
-        state.slots[currentId].num = clean;
-        save(); renderTokens(); updateWarning();
-      });
-      [el.cardName, el.cardNum].forEach(function (inp) {
-        inp.addEventListener("keydown", function (e) {
-          if (e.key === "Enter") { e.preventDefault(); step(e.shiftKey ? -1 : 1); }
-        });
-      });
-      el.cardNext.addEventListener("click", function () { step(1); });
-      el.cardClose.addEventListener("click", closeCard);
-      el.cardClear.addEventListener("click", function () {
-        state.slots[currentId].name = "";
-        state.slots[currentId].num = "";
-        save(); fillCard(); renderTokens();
-        el.cardName.focus();
-      });
-      el.sheet.addEventListener("pointerdown", function (e) { if (e.target === el.sheet) closeCard(); });
-      document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeCard(); });
+      return best;
+    }
 
-      // Swipe left / right on the card to move between players
-      (function () {
-        const card = el.sheet.querySelector(".card");
-        let sx = 0, sy = 0;
-        card.addEventListener("touchstart", function (e) {
-          sx = e.changedTouches[0].clientX; sy = e.changedTouches[0].clientY;
-        }, { passive: true });
-        card.addEventListener("touchend", function (e) {
-          const dx = e.changedTouches[0].clientX - sx;
-          const dy = e.changedTouches[0].clientY - sy;
-          if (Math.abs(dx) > 70 && Math.abs(dy) < 40) step(dx < 0 ? 1 : -1);
-        }, { passive: true });
-      })();
-
-      // ---------- Arrows ----------
-      // Each arrow belongs to a player and is stored as an offset from that player's position,
-      // so it travels with them when two players are swapped.
-      let drawMode = false;
-      const PW = 623, PH = 928;              // pitch drawing units (match the SVG viewBox)
-      const START_R = 34, HEAD_L = 26, HEAD_W = 26;
-
-      function svgEl(name, attrs) {
-        const n = document.createElementNS(SVG_NS, name);
-        Object.keys(attrs).forEach(function (k) { n.setAttribute(k, attrs[k]); });
-        return n;
+    function onMove(ev) {
+      if (ev.pointerId !== pid) return;
+      const dist = Math.hypot(ev.clientX - startX, ev.clientY - startY);
+      if (!dragging) {
+        if (isTouch) { if (dist > 10) finish(false); return; } // moved before the hold: it's a scroll
+        if (dist < 5) return;
+        beginDrag();
       }
-
-      // Returns { group, hit } for an arrow from (sx, sy) to (ex, ey) in drawing units, or null if too short.
-      function buildArrow(sx, sy, ex, ey, colour) {
-        const dx = ex - sx, dy = ey - sy, len = Math.hypot(dx, dy);
-        if (len < START_R + HEAD_L + 6) return null;
-        const ux = dx / len, uy = dy / len, nx = -uy, ny = ux;
-        const x0 = sx + ux * START_R, y0 = sy + uy * START_R;
-        const bx = ex - ux * HEAD_L, by = ey - uy * HEAD_L;
-        const head = ex + "," + ey + " " +
-          (bx + nx * HEAD_W / 2) + "," + (by + ny * HEAD_W / 2) + " " +
-          (bx - nx * HEAD_W / 2) + "," + (by - ny * HEAD_W / 2);
-        const g = svgEl("g", {});
-        g.appendChild(svgEl("line", {
-          x1: x0, y1: y0, x2: bx + ux * 2, y2: by + uy * 2,
-          stroke: "#000", "stroke-opacity": "0.35", "stroke-width": 11, "stroke-linecap": "round"
-        }));
-        g.appendChild(svgEl("line", {
-          x1: x0, y1: y0, x2: bx + ux * 2, y2: by + uy * 2,
-          stroke: colour || state.arrowColour, "stroke-width": 6, "stroke-linecap": "round"
-        }));
-        g.appendChild(svgEl("polygon", {
-          points: head, fill: colour || state.arrowColour,
-          stroke: "rgba(0,0,0,0.35)", "stroke-width": 3, "stroke-linejoin": "round"
-        }));
-        const hit = svgEl("line", { x1: x0, y1: y0, x2: ex, y2: ey, class: "hit" });
-        return { group: g, hit: hit };
+      const rect = el.pitch.getBoundingClientRect();
+      tokenEl.style.left = clamp(((ev.clientX - rect.left) / rect.width) * 100, 0, 100) + "%";
+      tokenEl.style.top = clamp(((ev.clientY - rect.top) / rect.height) * 100, 0, 100) + "%";
+      const t = nearest(ev, rect);
+      if (t !== target) {
+        if (target) { const o = el.tokens.querySelector('[data-id="' + target + '"]'); if (o) o.classList.remove("drop-target"); }
+        target = t;
+        if (target) { const n = el.tokens.querySelector('[data-id="' + target + '"]'); if (n) n.classList.add("drop-target"); }
       }
+    }
 
-      function renderArrows() {
-        el.arrows.innerHTML = "";
-        visibleSlots().forEach(function (s) {
-          (state.arrows[s.id] || []).forEach(function (a, i) {
-            const at = pos(s);
-            const built = buildArrow(
-              at.x * PW / 100,
-              at.y * PH / 100,
-              (at.x + a.dx) * PW / 100,
-              (at.y + a.dy) * PH / 100,
-              a.colour
-            );
-            if (!built) return;
-            built.hit.addEventListener("pointerdown", function (e) {
-              if (!drawMode) return;
-              e.preventDefault();
-              e.stopPropagation();
-              state.arrows[s.id].splice(i, 1);
-              save();
-              renderArrows();
-            });
-            el.arrows.appendChild(built.group);
-            el.arrows.appendChild(built.hit);
-          });
-        });
-      }
+    function onUp(ev) {
+      if (ev.pointerId !== pid) return;
+      finish(true);
+    }
+    function onCancel(ev) {
+      if (ev.pointerId !== pid) return;
+      finish(false);
+    }
 
-      function startArrow(e, id, tokenEl) {
-        if (e.pointerType === "mouse" && e.button !== 0) return;
-        e.preventDefault();
-        const pid = e.pointerId;
-        const s = pos(BY_ID[id]);
-        const startX = e.clientX, startY = e.clientY;
-        let last = { x: s.x, y: s.y, cx: startX, cy: startY };
-        const preview = svgEl("g", {});
-        el.arrows.appendChild(preview);
-        try { tokenEl.setPointerCapture(pid); } catch (err) { /* ignore */ }
-
-        function toPitch(ev) {
-          const r = el.pitch.getBoundingClientRect();
-          return {
-            x: clamp(((ev.clientX - r.left) / r.width) * 100, 0, 100),
-            y: clamp(((ev.clientY - r.top) / r.height) * 100, 0, 100),
-            cx: ev.clientX, cy: ev.clientY
-          };
-        }
-        function onMove(ev) {
-          if (ev.pointerId !== pid) return;
-          last = toPitch(ev);
-          preview.innerHTML = "";
-          const b = buildArrow(s.x * PW / 100, s.y * PH / 100, last.x * PW / 100, last.y * PH / 100);
-          if (b) preview.appendChild(b.group);
-        }
-        function finish(ev, completed) {
-          if (ev.pointerId !== pid) return;
-          window.removeEventListener("pointermove", onMove);
-          window.removeEventListener("pointerup", onUp);
-          window.removeEventListener("pointercancel", onCancel);
-          preview.remove();
-          if (!completed) return;
-          const movedPx = Math.hypot(last.cx - startX, last.cy - startY);
-          if (movedPx < 12) { openCard(id); return; } // a plain tap still opens the player card
-          const lenUnits = Math.hypot((last.x - s.x) * PW / 100, (last.y - s.y) * PH / 100);
-          if (lenUnits < START_R + HEAD_L + 6) return; // too short to draw
-          (state.arrows[id] = state.arrows[id] || []).push({ dx: last.x - s.x, dy: last.y - s.y, colour: state.arrowColour });
+    function finish(completed) {
+      clearTimeout(holdTimer);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onCancel);
+      window.removeEventListener("touchmove", blockTouchScroll);
+      if (dragging) {
+        if (completed && target) {
+          const a = state.slots[id], b = state.slots[target];
+          const tmp = { name: a.name, num: a.num };
+          a.name = b.name; a.num = b.num;
+          b.name = tmp.name; b.num = tmp.num;
+          // arrows belong to the player, so they move with them
+          const arrA = state.arrows[id] || [];
+          state.arrows[id] = state.arrows[target] || [];
+          state.arrows[target] = arrA;
+          const runA = state.runs[id];
+          if (state.runs[target]) state.runs[id] = state.runs[target]; else delete state.runs[id];
+          if (runA) state.runs[target] = runA; else delete state.runs[target];
           save();
-          renderArrows();
         }
-        function onUp(ev) { finish(ev, true); }
-        function onCancel(ev) { finish(ev, false); }
-        window.addEventListener("pointermove", onMove);
-        window.addEventListener("pointerup", onUp);
-        window.addEventListener("pointercancel", onCancel);
-      }
-
-      // ---------- Move players mode: drag a player anywhere ----------
-      function startFreeMove(e, id, tokenEl) {
-        if (e.pointerType === "mouse" && e.button !== 0) return;
-        e.preventDefault();
-        const pid = e.pointerId;
-        const startX = e.clientX, startY = e.clientY;
-        const rect = el.pitch.getBoundingClientRect();
-        let dragging = false;
-        try { tokenEl.setPointerCapture(pid); } catch (err) { /* ignore */ }
-
-        function onMove(ev) {
-          if (ev.pointerId !== pid) return;
-          if (!dragging) {
-            if (Math.hypot(ev.clientX - startX, ev.clientY - startY) < 5) return;
-            dragging = true;
-            tokenEl.classList.add("dragging");
-          }
-          const x = clamp(((ev.clientX - rect.left) / rect.width) * 100, 4, 96);
-          const y = clamp(((ev.clientY - rect.top) / rect.height) * 100, 3, 97);
-          moved[id] = { x: x, y: y };
-          tokenEl.style.left = x + "%";
-          tokenEl.style.top = y + "%";
-          renderArrows(); // the player's arrows travel with them
-        }
-        function end(ev, completed) {
-          if (ev.pointerId !== pid) return;
-          window.removeEventListener("pointermove", onMove);
-          window.removeEventListener("pointerup", onUp);
-          window.removeEventListener("pointercancel", onCancel);
-          tokenEl.classList.remove("dragging");
-          if (!dragging && completed) openCard(id); // a plain tap still opens the player card
-        }
-        function onUp(ev) { end(ev, true); }
-        function onCancel(ev) { end(ev, false); }
-        window.addEventListener("pointermove", onMove);
-        window.addEventListener("pointerup", onUp);
-        window.addEventListener("pointercancel", onCancel);
-      }
-
-      // ---------- Tap, or press-and-hold then drag to swap ----------
-      function blockTouchScroll(e) { e.preventDefault(); }
-
-      function onPointerDown(e, id, tokenEl) {
-        if (drawMode) { startArrow(e, id, tokenEl); return; }
-        if (moveMode) { startFreeMove(e, id, tokenEl); return; }
-        if (e.pointerType === "mouse" && e.button !== 0) return;
-        const pid = e.pointerId;
-        const isTouch = e.pointerType !== "mouse";
-        const startX = e.clientX, startY = e.clientY;
-        let dragging = false, holdTimer = null, target = null;
-
-        function beginDrag() {
-          dragging = true;
-          tokenEl.classList.add("dragging");
-          try { tokenEl.setPointerCapture(pid); } catch (err) { /* ignore */ }
-          window.addEventListener("touchmove", blockTouchScroll, { passive: false });
-          if (navigator.vibrate) navigator.vibrate(12);
-        }
-
-        function nearest(ev, rect) {
-          let best = null, bestD = rect.width * 0.1;
-          visibleSlots().forEach(function (s) {
-            if (s.id === id) return;
-            const cx = rect.left + (s.x / 100) * rect.width;
-            const cy = rect.top + (s.y / 100) * rect.height;
-            const d = Math.hypot(ev.clientX - cx, ev.clientY - cy);
-            if (d < bestD) { bestD = d; best = s.id; }
-          });
-          return best;
-        }
-
-        function onMove(ev) {
-          if (ev.pointerId !== pid) return;
-          const dist = Math.hypot(ev.clientX - startX, ev.clientY - startY);
-          if (!dragging) {
-            if (isTouch) { if (dist > 10) finish(false); return; } // moved before the hold: it's a scroll
-            if (dist < 5) return;
-            beginDrag();
-          }
-          const rect = el.pitch.getBoundingClientRect();
-          tokenEl.style.left = clamp(((ev.clientX - rect.left) / rect.width) * 100, 0, 100) + "%";
-          tokenEl.style.top = clamp(((ev.clientY - rect.top) / rect.height) * 100, 0, 100) + "%";
-          const t = nearest(ev, rect);
-          if (t !== target) {
-            if (target) { const o = el.tokens.querySelector('[data-id="' + target + '"]'); if (o) o.classList.remove("drop-target"); }
-            target = t;
-            if (target) { const n = el.tokens.querySelector('[data-id="' + target + '"]'); if (n) n.classList.add("drop-target"); }
-          }
-        }
-
-        function onUp(ev) {
-          if (ev.pointerId !== pid) return;
-          finish(true);
-        }
-        function onCancel(ev) {
-          if (ev.pointerId !== pid) return;
-          finish(false);
-        }
-
-        function finish(completed) {
-          clearTimeout(holdTimer);
-          window.removeEventListener("pointermove", onMove);
-          window.removeEventListener("pointerup", onUp);
-          window.removeEventListener("pointercancel", onCancel);
-          window.removeEventListener("touchmove", blockTouchScroll);
-          if (dragging) {
-            if (completed && target) {
-              const a = state.slots[id], b = state.slots[target];
-              const tmp = { name: a.name, num: a.num };
-              a.name = b.name; a.num = b.num;
-              b.name = tmp.name; b.num = tmp.num;
-              // arrows belong to the player, so they move with them
-              const arrA = state.arrows[id] || [];
-              state.arrows[id] = state.arrows[target] || [];
-              state.arrows[target] = arrA;
-              save();
-            }
-            renderTokens();
-          } else if (completed) {
-            openCard(id); // a plain tap
-          }
-        }
-
-        if (isTouch) holdTimer = setTimeout(beginDrag, 280);
-        window.addEventListener("pointermove", onMove);
-        window.addEventListener("pointerup", onUp);
-        window.addEventListener("pointercancel", onCancel);
-      }
-
-      // ---------- Ball ----------
-      function renderBall() {
-        el.ball.hidden = !state.ball.show;
-        el.ball.style.left = state.ball.x + "%";
-        el.ball.style.top = state.ball.y + "%";
-        el.ballBtn.setAttribute("aria-pressed", String(state.ball.show));
-      }
-
-      el.ball.addEventListener("pointerdown", function (e) {
-        if (e.pointerType === "mouse" && e.button !== 0) return;
-        e.preventDefault();
-        e.stopPropagation();
-        const pid = e.pointerId;
-        el.ball.classList.add("dragging");
-        try { el.ball.setPointerCapture(pid); } catch (err) { /* ignore */ }
-
-        function onMove(ev) {
-          if (ev.pointerId !== pid) return;
-          const r = el.pitch.getBoundingClientRect();
-          state.ball.x = clamp(((ev.clientX - r.left) / r.width) * 100, 0, 100);
-          state.ball.y = clamp(((ev.clientY - r.top) / r.height) * 100, 0, 100);
-          renderBall();
-        }
-        function onEnd(ev) {
-          if (ev.pointerId !== pid) return;
-          window.removeEventListener("pointermove", onMove);
-          window.removeEventListener("pointerup", onEnd);
-          window.removeEventListener("pointercancel", onEnd);
-          el.ball.classList.remove("dragging");
-          state.ball.x = Math.round(state.ball.x * 10) / 10;
-          state.ball.y = Math.round(state.ball.y * 10) / 10;
-          save();
-          renderBall();
-        }
-        window.addEventListener("pointermove", onMove);
-        window.addEventListener("pointerup", onEnd);
-        window.addEventListener("pointercancel", onEnd);
-      });
-
-      el.ball.addEventListener("keydown", function (e) {
-        const d = e.shiftKey ? 5 : 1;
-        const moves = { ArrowLeft: [-d, 0], ArrowRight: [d, 0], ArrowUp: [0, -d], ArrowDown: [0, d] };
-        const m = moves[e.key];
-        if (!m) return;
-        e.preventDefault();
-        state.ball.x = clamp(state.ball.x + m[0], 0, 100);
-        state.ball.y = clamp(state.ball.y + m[1], 0, 100);
-        save();
-        renderBall();
-      });
-
-      el.ballBtn.addEventListener("click", function () {
-        state.ball.show = !state.ball.show;
-        save();
-        renderBall();
-      });
-
-      // ---------- Page controls ----------
-      el.team.value = state.team;
-      el.opp.value = state.opp;
-      el.fixture.value = state.fixture;
-      el.main.value = state.main;
-      el.trim.value = state.trim;
-      el.gk.value = state.gk;
-      el.gkTrim.value = state.gkTrim;
-
-      el.team.addEventListener("input", function () { state.team = el.team.value; save(); renderTitle(); });
-      el.opp.addEventListener("input", function () { state.opp = el.opp.value; save(); renderTitle(); });
-      el.fixture.addEventListener("input", function () { state.fixture = el.fixture.value; save(); renderTitle(); });
-      el.main.addEventListener("input", function () { state.main = el.main.value; save(); applyColours(); });
-      el.trim.addEventListener("input", function () { state.trim = el.trim.value; save(); applyColours(); });
-      el.gk.addEventListener("input", function () { state.gk = el.gk.value; save(); applyColours(); });
-      el.gkTrim.addEventListener("input", function () { state.gkTrim = el.gkTrim.value; save(); applyColours(); });
-
-      el.modeRadios.forEach(function (r) {
-        r.checked = Number(r.value) === state.mode;
-        r.addEventListener("change", function () {
-          if (!r.checked) return;
-          state.mode = Number(r.value) === 13 ? 13 : 15;
-          save();
-          renderTokens();
-        });
-      });
-
-      // Two-tap confirmation on the button itself (browser pop-ups are blocked in some previews)
-      function disarm(btn) {
-        clearTimeout(btn._armTimer);
-        if (btn.dataset.armed === "1") {
-          btn.textContent = btn.dataset.label;
-          btn.dataset.armed = "0";
-        }
-      }
-      function confirmTap(btn, armedLabel) {
-        if (btn.dataset.armed === "1") { disarm(btn); return true; }
-        btn.dataset.armed = "1";
-        btn.dataset.label = btn.textContent;
-        btn.textContent = armedLabel;
-        btn._armTimer = setTimeout(function () { disarm(btn); }, 3000);
-        return false;
-      }
-
-      el.clearAll.addEventListener("click", function () {
-        if (!confirmTap(el.clearAll, "Tap again to clear all")) return;
-        SLOTS.forEach(function (s) { state.slots[s.id] = { name: "", num: String(s.num) }; });
-        state.arrows = {};
-        state.opponents = [];
-        addOpponentMode = false;
-        el.addOpponentBtn.setAttribute("aria-pressed", "false");
-        el.addOpponentBtn.textContent = "Add opponent";
-        el.pitch.style.cursor = "";
-
-        state.ball.x = 50;
-        state.ball.y = 50;
-        save();
-        renderBall();
         renderTokens();
-      });
-      el.share.addEventListener("click", async function () {
-        const pitch = document.querySelector("#pitch");
-
-        if (!pitch) {
-          alert("Could not find the pitch.");
-          return;
-        }
-
-        try {
-          const blob = await htmlToImage.toBlob(pitch, {
-            pixelRatio: 2,
-            backgroundColor: "#ffffff"
-          });
-
-          if (!blob) {
-            throw new Error("Image could not be created.");
-          }
-
-          const link = document.createElement("a");
-          const imageUrl = URL.createObjectURL(blob);
-
-          link.download = "gaelic-football-lineout.png";
-          link.href = imageUrl;
-
-          document.body.appendChild(link);
-          link.click();
-          document.body.removeChild(link);
-
-          URL.revokeObjectURL(imageUrl);
-
-        } catch (error) {
-          console.error(error);
-          alert("Unable to download the lineout image.");
-        }
-      });
-      el.arrowColour.value = state.arrowColour;
-      el.arrowColour.addEventListener("input", function () {
-        state.arrowColour = el.arrowColour.value;
-        save();
-      });
-      function setDrawMode(on) {
-        drawMode = on;
-        el.drawBtn.setAttribute("aria-pressed", String(on));
-        el.drawBtn.textContent = on ? "Done drawing" : "Draw arrows";
-        el.drawBar.hidden = !on;
-        el.pitch.classList.toggle("drawing", on);
-        if (on) closeCard();
+      } else if (completed) {
+        openCard(id); // a plain tap
       }
-      function setMoveMode(on) {
-        moveMode = on;
-        el.moveBtn.setAttribute("aria-pressed", String(on));
-        el.moveBtn.textContent = on ? "Done moving" : "Move players";
-        el.moveBar.hidden = !on;
-        el.pitch.classList.toggle("moving", on);
-        if (on) closeCard();
-        else { moved = {}; renderTokens(); } // switching the mode off puts everyone back
-      }
-      el.drawBtn.addEventListener("click", function () {
-        if (!drawMode && moveMode) setMoveMode(false); // the two modes can't be on together
-        setDrawMode(!drawMode);
-      });
-      el.moveBtn.addEventListener("click", function () {
-        if (!moveMode && drawMode) setDrawMode(false);
-        setMoveMode(!moveMode);
-      });
-      el.resetMoves.addEventListener("click", function () {
-        moved = {};
-        renderTokens();
-      });
-      el.clearArrows.addEventListener("click", function () {
-        if (!Object.keys(state.arrows).some(function (k) { return state.arrows[k].length; })) return;
-        if (!confirmTap(el.clearArrows, "Tap again to remove")) return;
-        state.arrows = {};
-        save();
-        renderArrows();
-      });
+    }
 
-      // ---------- Init ----------
-      applyColours();
-      renderTitle();
-      renderTokens();
+    if (isTouch) holdTimer = setTimeout(beginDrag, 280);
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onCancel);
+  }
+
+  // ---------- Ball ----------
+  function renderBall() {
+    el.ball.hidden = !state.ball.show;
+    el.ball.style.left = state.ball.x + "%";
+    el.ball.style.top = state.ball.y + "%";
+    el.ballBtn.setAttribute("aria-pressed", String(state.ball.show));
+  }
+
+  el.ball.addEventListener("pointerdown", function (e) {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    e.stopPropagation();
+    if (drawMode) {
+      startArrow(e, el.ball, { x: state.ball.x, y: state.ball.y }, {
+        notes: function () { return state.ball.arrows; },
+        setRun: function (a) { state.ball.run = a; }
+      }, function () {}, BALL_R);
+      return;
+    }
+    e.preventDefault();
+    const pid = e.pointerId;
+    el.ball.classList.add("dragging");
+    try { el.ball.setPointerCapture(pid); } catch (err) { /* ignore */ }
+
+    function onMove(ev) {
+      if (ev.pointerId !== pid) return;
+      const r = el.pitch.getBoundingClientRect();
+      state.ball.x = clamp(((ev.clientX - r.left) / r.width) * 100, 0, 100);
+      state.ball.y = clamp(((ev.clientY - r.top) / r.height) * 100, 0, 100);
       renderBall();
-    })();
+      renderArrows(); // the ball's arrows travel with it
+    }
+    function onEnd(ev) {
+      if (ev.pointerId !== pid) return;
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onEnd);
+      window.removeEventListener("pointercancel", onEnd);
+      el.ball.classList.remove("dragging");
+      state.ball.x = Math.round(state.ball.x * 10) / 10;
+      state.ball.y = Math.round(state.ball.y * 10) / 10;
+      save();
+      renderBall();
+    }
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onEnd);
+    window.addEventListener("pointercancel", onEnd);
+  });
 
-  </script>
+  el.ball.addEventListener("keydown", function (e) {
+    const d = e.shiftKey ? 5 : 1;
+    const moves = { ArrowLeft: [-d, 0], ArrowRight: [d, 0], ArrowUp: [0, -d], ArrowDown: [0, d] };
+    const m = moves[e.key];
+    if (!m) return;
+    e.preventDefault();
+    state.ball.x = clamp(state.ball.x + m[0], 0, 100);
+    state.ball.y = clamp(state.ball.y + m[1], 0, 100);
+    save();
+    renderBall();
+    renderArrows();
+  });
+
+  el.ballBtn.addEventListener("click", function () {
+    state.ball.show = !state.ball.show;
+    save();
+    renderBall();
+    renderArrows();
+  });
+
+  // ---------- Page controls ----------
+  el.team.value = state.team;
+  el.opp.value = state.opp;
+  el.fixture.value = state.fixture;
+  el.main.value = state.main;
+  el.trim.value = state.trim;
+  el.gk.value = state.gk;
+  el.gkTrim.value = state.gkTrim;
+  el.oppMain.value = state.oppMain;
+  el.oppTrim.value = state.oppTrim;
+  el.oppMain.addEventListener("input", function () { state.oppMain = el.oppMain.value; save(); applyColours(); });
+  el.oppTrim.addEventListener("input", function () { state.oppTrim = el.oppTrim.value; save(); applyColours(); });
+
+  el.team.addEventListener("input", function () { state.team = el.team.value; save(); renderTitle(); });
+  el.opp.addEventListener("input", function () { state.opp = el.opp.value; save(); renderTitle(); });
+  el.fixture.addEventListener("input", function () { state.fixture = el.fixture.value; save(); renderTitle(); });
+  el.main.addEventListener("input", function () { state.main = el.main.value; save(); applyColours(); });
+  el.trim.addEventListener("input", function () { state.trim = el.trim.value; save(); applyColours(); });
+  el.gk.addEventListener("input", function () { state.gk = el.gk.value; save(); applyColours(); });
+  el.gkTrim.addEventListener("input", function () { state.gkTrim = el.gkTrim.value; save(); applyColours(); });
+
+  el.modeRadios.forEach(function (r) {
+    r.checked = Number(r.value) === state.mode;
+    r.addEventListener("change", function () {
+      if (!r.checked) return;
+      state.mode = Number(r.value) === 13 ? 13 : 15;
+      save();
+      renderTokens();
+    });
+  });
+
+  // Two-tap confirmation on the button itself (browser pop-ups are blocked in some previews)
+  function disarm(btn) {
+    clearTimeout(btn._armTimer);
+    if (btn.dataset.armed === "1") {
+      btn.textContent = btn.dataset.label;
+      btn.dataset.armed = "0";
+    }
+  }
+  function confirmTap(btn, armedLabel) {
+    if (btn.dataset.armed === "1") { disarm(btn); return true; }
+    btn.dataset.armed = "1";
+    btn.dataset.label = btn.textContent;
+    btn.textContent = armedLabel;
+    btn._armTimer = setTimeout(function () { disarm(btn); }, 3000);
+    return false;
+  }
+
+  el.clearAll.addEventListener("click", function () {
+    if (!confirmTap(el.clearAll, "Tap again to clear all")) return;
+    SLOTS.forEach(function (s) { state.slots[s.id] = { name: "", num: String(s.num) }; });
+    state.arrows = {};
+    state.opps = [];
+    closeOpp();
+    state.ball.x = 50;
+    state.ball.y = 50;
+    state.ball.arrows = [];
+    state.ball.run = null;
+    state.runs = {};
+    save();
+    renderBall();
+    renderTokens();
+  });
+  // ---------- Save as image ----------
+  // Draws the pitch (nothing else) onto a canvas at twice the on-screen drawing size and exports a PNG.
+  const IMG_SCALE = 2;
+  const IMG_JERSEY = {
+    body: new Path2D("M31 8 L8 20 L1 44 L21 50 L25 42 L25 93 L75 93 L75 42 L79 50 L99 44 L92 20 L69 8 Q50 24 31 8 Z"),
+    trims: [new Path2D("M31 8 Q50 24 69 8"), new Path2D("M3 41 L22 47"), new Path2D("M97 41 L78 47")]
+  };
+  const IMG_LINES = [81, 126, 287, 416, 512, 641, 802, 847];
+  const IMG_MARKS = new Path2D(
+    "M1 1H622V927H1Z " +
+    IMG_LINES.map(function (y) { return "M0 " + y + "H623"; }).join(" ") + " " +
+    "M245 1H377V81H245Z M262 1H360V28H262Z M245 847H377V927H245Z M262 900H360V927H262Z " +
+    "M220 126A90.5 72 0 0 0 401 126 M72 126A285 285 0 0 0 550 126 " +
+    "M220 802A90.5 72 0 0 1 401 802 M72 802A285 285 0 0 1 550 802"
+  );
+
+  function rrect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function drawArrowOnCanvas(ctx, sx, sy, ex, ey, colour, startR, dashed) {
+    const r0 = startR || START_R;
+    const dx = ex - sx, dy = ey - sy, len = Math.hypot(dx, dy);
+    if (len < r0 + HEAD_L + 6) return;
+    const ux = dx / len, uy = dy / len, nx = -uy, ny = ux;
+    const x0 = sx + ux * r0, y0 = sy + uy * r0;
+    const bx = ex - ux * HEAD_L, by = ey - uy * HEAD_L;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    [["rgba(0,0,0,0.35)", 11], [colour, 6]].forEach(function (l) {
+      ctx.strokeStyle = l[0];
+      ctx.lineWidth = l[1];
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.lineTo(bx + ux * 2, by + uy * 2);
+      ctx.setLineDash(dashed ? [14, 10] : []);
+      ctx.stroke();
+    });
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.moveTo(ex, ey);
+    ctx.lineTo(bx + nx * HEAD_W / 2, by + ny * HEAD_W / 2);
+    ctx.lineTo(bx - nx * HEAD_W / 2, by - ny * HEAD_W / 2);
+    ctx.closePath();
+    ctx.fillStyle = colour;
+    ctx.fill();
+    ctx.strokeStyle = "rgba(0,0,0,0.35)";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+  }
+
+  function drawJerseyOnCanvas(ctx, s, at) {
+    at = at || pos(s);
+    const p = state.slots[s.id];
+    const isGK = s.id === "gk";
+    drawJerseyAt(ctx, at.x * PW / 100, at.y * PH / 100,
+      isGK ? state.gk : state.main, isGK ? state.gkTrim : state.trim, p.num, p.name);
+  }
+
+  function drawJerseyAt(ctx, cx, cy, bodyColour, trimColour, num, rawName) {
+    const size = 0.115 * PW;                         // token width: 11.5% of the pitch
+    const k = size / 100;
+
+    ctx.save();
+    ctx.translate(cx - size / 2, cy - size / 2);
+    ctx.scale(k, k);
+    ctx.shadowColor = "rgba(0,0,0,0.35)";
+    ctx.shadowBlur = 3 / k;
+    ctx.shadowOffsetY = 2 / k;
+    ctx.fillStyle = bodyColour;
+    ctx.fill(IMG_JERSEY.body);
+    ctx.shadowColor = "transparent";
+    ctx.strokeStyle = trimColour;
+    ctx.lineWidth = 5;
+    ctx.lineJoin = "round";
+    IMG_JERSEY.trims.forEach(function (t) { ctx.stroke(t); });
+    ctx.fillStyle = trimColour;
+    ctx.font = "800 34px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    ctx.fillText(num.trim(), 50, 66);
+    ctx.restore();
+
+    const name = rawName.trim().toUpperCase();
+    if (!name) return;
+    const fs = 0.026 * PW;
+    ctx.save();
+    ctx.font = "700 " + fs + "px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+    const maxW = 0.30 * PW, padX = fs * 0.6, padY = fs * 0.15;
+    let text = name;
+    while (text.length > 1 && ctx.measureText(text).width > maxW - padX * 2) text = text.slice(0, -1);
+    if (text !== name) text = text.slice(0, -1) + "…";
+    const w = ctx.measureText(text).width + padX * 2;
+    const h = fs * 1.25 + padY * 2;
+    const top = cy + size / 2 + fs * 0.2;
+    ctx.fillStyle = "rgba(0,0,0,0.62)";
+    rrect(ctx, cx - w / 2, top, w, h, 6);
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, cx, top + h / 2 + 0.5);
+    ctx.restore();
+  }
+
+  function loadBallImage() {
+    return new Promise(function (resolve) {
+      const svg = el.ball.querySelector("svg").cloneNode(true);
+      svg.setAttribute("xmlns", SVG_NS);
+      svg.setAttribute("width", "200");
+      svg.setAttribute("height", "200");
+      const img = new Image();
+      img.onload = function () { resolve(img); };
+      img.onerror = function () { resolve(null); };
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(svg));
+    });
+  }
+
+  function renderPitchCanvas(ballImg) {
+    const canvas = document.createElement("canvas");
+    canvas.width = PW * IMG_SCALE;
+    canvas.height = PH * IMG_SCALE;
+    const ctx = canvas.getContext("2d");
+    ctx.scale(IMG_SCALE, IMG_SCALE);
+    drawPitch(ctx, ballImg, positionsAt(null), 1);
+    return canvas;
+  }
+
+  // Draws the whole pitch in drawing units. P gives everyone's position; arrows stay at the starting spots.
+  function drawPitch(ctx, ballImg, P, arrowAlpha) {
+
+    // grass stripes: 8 bands, the bottom one darkest
+    for (let i = 0; i < 8; i++) {
+      ctx.fillStyle = i % 2 === 0 ? "#348c3f" : "#3b9746";
+      ctx.fillRect(0, PH - (i + 1) * PH / 8, PW, PH / 8 + 1);
+    }
+
+    // markings
+    ctx.strokeStyle = "rgba(255,255,255,0.85)";
+    ctx.lineWidth = 2;
+    ctx.lineJoin = "miter";
+    ctx.stroke(IMG_MARKS);
+    ctx.setLineDash([10, 8]);
+    ctx.beginPath();
+    ctx.moveTo(0, 464);
+    ctx.lineTo(PW, 464);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // arrows, then jerseys, then the ball on top (same order as on screen)
+    const vis = visibleSlots();
+    ctx.save();
+    ctx.globalAlpha = arrowAlpha;
+    function drawRun(a, at, startR) {
+      if (a) drawArrowOnCanvas(ctx, at.x * PW / 100, at.y * PH / 100, (at.x + a.dx) * PW / 100, (at.y + a.dy) * PH / 100,
+        a.c || state.arrowColour, startR, true);
+    }
+    vis.forEach(function (s) { drawRun(state.runs[s.id], pos(s)); });
+    state.opps.forEach(function (o) { drawRun(o.run, o); });
+    if (state.ball.show) drawRun(state.ball.run, state.ball, BALL_R);
+    vis.forEach(function (s) {
+      const at = pos(s);
+      (state.arrows[s.id] || []).forEach(function (a) {
+        drawArrowOnCanvas(ctx, at.x * PW / 100, at.y * PH / 100, (at.x + a.dx) * PW / 100, (at.y + a.dy) * PH / 100, a.c || state.arrowColour);
+      });
+    });
+    state.opps.forEach(function (o) {
+      o.arrows.forEach(function (a) {
+        drawArrowOnCanvas(ctx, o.x * PW / 100, o.y * PH / 100, (o.x + a.dx) * PW / 100, (o.y + a.dy) * PH / 100, a.c || state.arrowColour);
+      });
+    });
+    if (state.ball.show) {
+      const b = state.ball;
+      b.arrows.forEach(function (a) {
+        drawArrowOnCanvas(ctx, b.x * PW / 100, b.y * PH / 100, (b.x + a.dx) * PW / 100, (b.y + a.dy) * PH / 100, a.c || state.arrowColour, BALL_R);
+      });
+    }
+    ctx.restore();
+    vis.forEach(function (s) { drawJerseyOnCanvas(ctx, s, P.slot(s)); });
+    state.opps.forEach(function (o) {
+      const op = P.opp(o);
+      drawJerseyAt(ctx, op.x * PW / 100, op.y * PH / 100, state.oppMain, state.oppTrim, o.num, o.name);
+    });
+
+    if (state.ball.show && ballImg) {
+      const bs = 0.075 * PW;
+      ctx.save();
+      ctx.shadowColor = "rgba(0,0,0,0.45)";
+      ctx.shadowBlur = 3;
+      ctx.shadowOffsetY = 2;
+      const bp = P.ball();
+      ctx.drawImage(ballImg, bp.x * PW / 100 - bs / 2, bp.y * PH / 100 - bs / 2, bs, bs);
+      ctx.restore();
+    }
+  }
+
+  function baseFileName() {
+    const t = state.team.trim(), o = state.opp.trim();
+    const base = (o ? t + " vs " + o : t) || "lineout";
+    const clean = base.replace(/[^\p{L}\p{N} ._-]/gu, "").trim().replace(/\s+/g, " ");
+    return clean || "lineout";
+  }
+  function imageFileName() { return baseFileName() + ".png"; }
+
+  // Shows the finished file with Download, plus Share where the device can share files (most phones)
+  let shareFile = null;
+  function showResult(blob, fname, kind) {
+    if (imgUrl) URL.revokeObjectURL(imgUrl);
+    imgUrl = URL.createObjectURL(blob);
+    const words = { image: "image", gif: "GIF", video: "video" }[kind];
+    el.imgTitle.textContent = kind === "image" ? "Your lineout image" : "Your movement " + words;
+    el.vidPreview.hidden = kind !== "video";
+    el.imgPreview.hidden = kind === "video";
+    if (kind === "video") { el.vidPreview.src = imgUrl; el.vidPreview.play().catch(function () {}); }
+    else { el.vidPreview.removeAttribute("src"); el.imgPreview.src = imgUrl; }
+    el.imgDownload.href = imgUrl;
+    el.imgDownload.setAttribute("download", fname);
+    el.imgDownload.textContent = "Download " + words;
+    el.imgHint.textContent = kind === "video"
+      ? "If it doesn't download, use the video's menu to save it."
+      : "If it doesn't download, press and hold the " + words + " to save it.";
+    shareFile = null;
+    try {
+      const f = new File([blob], fname, { type: blob.type });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) shareFile = f;
+    } catch (e) { /* no file sharing here */ }
+    el.imgShare.hidden = !shareFile;
+    el.imgSheet.hidden = false;
+  }
+  el.imgShare.addEventListener("click", function () {
+    if (!shareFile) return;
+    navigator.share({ files: [shareFile], title: el.imgTitle.textContent }).catch(function () { /* cancelled */ });
+  });
+
+  let imgUrl = null;
+
+  // ---------- Share the movement as a GIF or a video ----------
+  // Timeline: a short pause on the starting spots, the run, then a pause at the end.
+  const HOLD_START = 700, HOLD_END = 1300;
+  const CLIP_MS = HOLD_START + STEP_MS + HOLD_END;
+  function arrowAlphaAt(ms) { return 1 - 0.55 * clamp((ms - HOLD_START + 250) / 250, 0, 1); }
+  function drawClipFrame(ctx, ballImg, w, h, ms) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = "#348c3f";
+    ctx.fillRect(0, 0, w, h);
+    ctx.scale(w / PW, h / PH);
+    drawPitch(ctx, ballImg, positionsAt(ms - HOLD_START), arrowAlphaAt(ms));
+  }
+
+  function flash(btn, text) {
+    const label = btn.dataset.label || btn.textContent;
+    btn.dataset.label = label;
+    btn.textContent = text;
+    clearTimeout(btn._flash);
+    btn._flash = setTimeout(function () { btn.textContent = label; }, 3500);
+  }
+  function setBusy(btn, text) {
+    exportBusy = !!text;
+    if (text) {
+      btn.dataset.label = btn.dataset.label || btn.textContent;
+      btn.textContent = text;
+      el.gifBtn.disabled = true;
+      el.vidBtn.disabled = true;
+    } else {
+      btn.textContent = btn.dataset.label;
+      delete btn.dataset.label;
+      updatePlayBtn();
+    }
+  }
+  function nextTick() { return new Promise(function (r) { setTimeout(r, 0); }); }
+
+  // --- GIF encoder (palette built from the frames themselves, LZW compressed) ---
+  function buildPalette(samples) {
+    const count = new Uint32Array(32768), sr = new Float64Array(32768), sg = new Float64Array(32768), sb = new Float64Array(32768);
+    samples.forEach(function (d) {
+      for (let i = 0; i < d.length; i += 4) {
+        const k = ((d[i] >> 3) << 10) | ((d[i + 1] >> 3) << 5) | (d[i + 2] >> 3);
+        count[k]++; sr[k] += d[i]; sg[k] += d[i + 1]; sb[k] += d[i + 2];
+      }
+    });
+    const keys = [];
+    for (let k = 0; k < 32768; k++) if (count[k]) keys.push(k);
+    keys.sort(function (a, b) { return count[b] - count[a]; });
+    const pal = keys.slice(0, 256).map(function (k) {
+      return [Math.round(sr[k] / count[k]), Math.round(sg[k] / count[k]), Math.round(sb[k] / count[k])];
+    });
+    const lookup = new Uint8Array(32768);
+    for (let k = 0; k < 32768; k++) {
+      const r = ((k >> 10) << 3) + 4, g = (((k >> 5) & 31) << 3) + 4, b = ((k & 31) << 3) + 4;
+      let best = 0, bestD = Infinity;
+      for (let j = 0; j < pal.length; j++) {
+        const dr = r - pal[j][0], dg = g - pal[j][1], db = b - pal[j][2];
+        const dd = dr * dr * 2 + dg * dg * 4 + db * db * 3;
+        if (dd < bestD) { bestD = dd; best = j; }
+      }
+      lookup[k] = best;
+    }
+    return { colours: pal, lookup: lookup };
+  }
+  function toIndices(d, lookup) {
+    const out = new Uint8Array(d.length / 4);
+    for (let i = 0, j = 0; i < d.length; i += 4, j++) {
+      out[j] = lookup[((d[i] >> 3) << 10) | ((d[i + 1] >> 3) << 5) | (d[i + 2] >> 3)];
+    }
+    return out;
+  }
+  function GifWriter(w, h, colours) {
+    const bytes = [];
+    function b(v) { bytes.push(v & 255); }
+    function w16(v) { b(v); b(v >> 8); }
+    "GIF89a".split("").forEach(function (c) { b(c.charCodeAt(0)); });
+    w16(w); w16(h);
+    b(0xF7); b(0); b(0);                                  // global colour table of 256
+    for (let i = 0; i < 256; i++) { const c = colours[i] || [0, 0, 0]; b(c[0]); b(c[1]); b(c[2]); }
+    b(0x21); b(0xFF); b(11);                              // loop for ever
+    "NETSCAPE2.0".split("").forEach(function (c) { b(c.charCodeAt(0)); });
+    b(3); b(1); w16(0); b(0);
+    this.frame = function (idx, delayCs) {
+      b(0x21); b(0xF9); b(4); b(0x04); w16(delayCs); b(0); b(0);
+      b(0x2C); w16(0); w16(0); w16(w); w16(h); b(0);
+      const min = 8;
+      b(min);
+      const data = lzw(idx, min);
+      for (let i = 0; i < data.length; i += 255) {
+        const n = Math.min(255, data.length - i);
+        b(n);
+        for (let j = 0; j < n; j++) bytes.push(data[i + j]);
+      }
+      b(0);
+    };
+    this.finish = function () { b(0x3B); return new Blob([new Uint8Array(bytes)], { type: "image/gif" }); };
+  }
+  function lzw(idx, min) {
+    const out = [];
+    const clearCode = 1 << min, eoi = clearCode + 1;
+    let size = min + 1, next = eoi + 1, cur = 0, bits = 0;
+    let table = new Map();
+    function emit(code) {
+      cur |= code << bits; bits += size;
+      while (bits >= 8) { out.push(cur & 255); cur >>>= 8; bits -= 8; }
+    }
+    emit(clearCode);
+    let prefix = idx[0];
+    for (let i = 1; i < idx.length; i++) {
+      const k = idx[i];
+      const key = (prefix << 8) | k;
+      const found = table.get(key);
+      if (found !== undefined) { prefix = found; continue; }
+      emit(prefix);
+      if (next === 4096) {
+        emit(clearCode);
+        next = eoi + 1; size = min + 1; table = new Map();
+      } else {
+        if (next >= (1 << size)) size++;
+        table.set(key, next++);
+      }
+      prefix = k;
+    }
+    emit(prefix);
+    emit(eoi);
+    if (bits > 0) out.push(cur & 255);
+    return out;
+  }
+
+  el.gifBtn.addEventListener("click", function () {
+    if (exportBusy || !hasMoves()) return;
+    setBusy(el.gifBtn, "Making GIF\u2026");
+    const W = 374, H = 557, FRAME_CS = 6;                 // ~17 frames a second
+    const canvas = document.createElement("canvas");
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    let ballImg = null;
+    function grab(ms) { drawClipFrame(ctx, ballImg, W, H, ms); return ctx.getImageData(0, 0, W, H).data; }
+    loadBallImage().then(async function (img) {
+      ballImg = img;
+      // frame times: the start, the run in steps, the end (the pauses are single long frames)
+      const times = [0];
+      for (let t = HOLD_START + FRAME_CS * 10; t < HOLD_START + STEP_MS; t += FRAME_CS * 10) times.push(t);
+      times.push(HOLD_START + STEP_MS);
+      const pal = buildPalette([grab(0), grab(HOLD_START + STEP_MS / 2), grab(CLIP_MS)]);
+      const gif = new GifWriter(W, H, pal.colours);
+      for (let i = 0; i < times.length; i++) {
+        const delay = i === 0 ? HOLD_START / 10 : i === times.length - 1 ? HOLD_END / 10 : FRAME_CS;
+        gif.frame(toIndices(grab(times[i]), pal.lookup), Math.round(delay));
+        el.gifBtn.textContent = "Making GIF\u2026 " + Math.round((i + 1) / times.length * 100) + "%";
+        await nextTick();
+      }
+      const blob = gif.finish();
+      setBusy(el.gifBtn, null);
+      showResult(blob, baseFileName() + " movement.gif", "gif");
+    }).catch(function () {
+      setBusy(el.gifBtn, null);
+      flash(el.gifBtn, "Sorry, the GIF couldn't be made");
+    });
+  });
+
+  // --- Video: the clip is played on a hidden canvas and recorded in real time ---
+  function videoType() {
+    if (typeof MediaRecorder === "undefined" || !HTMLCanvasElement.prototype.captureStream) return null;
+    const types = ["video/mp4;codecs=avc1.42E01E", "video/mp4;codecs=avc1", "video/mp4",
+      "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
+    for (let i = 0; i < types.length; i++) {
+      try { if (MediaRecorder.isTypeSupported(types[i])) return types[i]; } catch (e) { /* try the next */ }
+    }
+    return null;
+  }
+  el.vidBtn.addEventListener("click", function () {
+    if (exportBusy || !hasMoves()) return;
+    const type = videoType();
+    if (!type) { flash(el.vidBtn, "Video isn't supported here: try the GIF"); return; }
+    setBusy(el.vidBtn, "Recording video\u2026");
+    const W = 720, H = 1072;
+    const canvas = document.createElement("canvas");
+    canvas.width = W; canvas.height = H;
+    canvas.className = "rec-canvas";
+    document.body.appendChild(canvas);
+    const ctx = canvas.getContext("2d");
+    function done(blob) {
+      canvas.remove();
+      setBusy(el.vidBtn, null);
+      if (!blob || !blob.size) { flash(el.vidBtn, "Sorry, the video couldn't be made"); return; }
+      showResult(blob, baseFileName() + " movement." + (type.indexOf("mp4") !== -1 ? "mp4" : "webm"), "video");
+    }
+    loadBallImage().then(function (ballImg) {
+      drawClipFrame(ctx, ballImg, W, H, 0);
+      const stream = canvas.captureStream(30);
+      const chunks = [];
+      const rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 5000000 });
+      rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+      rec.onstop = function () {
+        stream.getTracks().forEach(function (t) { t.stop(); });
+        done(new Blob(chunks, { type: type.split(";")[0] }));
+      };
+      rec.onerror = function () { done(null); };
+      rec.start(100);
+      const t0 = performance.now();
+      function tick(now) {
+        const ms = clamp(now - t0, 0, CLIP_MS);
+        drawClipFrame(ctx, ballImg, W, H, ms);
+        if (ms < CLIP_MS) requestAnimationFrame(tick);
+        else setTimeout(function () { rec.stop(); }, 200);
+      }
+      requestAnimationFrame(tick);
+    }).catch(function () { done(null); });
+  });
+  function closeImg() { el.imgSheet.hidden = true; el.vidPreview.pause(); }
+
+  el.saveImg.addEventListener("click", function () {
+    const label = el.saveImg.textContent;
+    el.saveImg.disabled = true;
+    el.saveImg.textContent = "Making image…";
+    loadBallImage().then(function (ballImg) {
+      const canvas = renderPitchCanvas(ballImg);
+      canvas.toBlob(function (blob) {
+        el.saveImg.disabled = false;
+        el.saveImg.textContent = label;
+        if (!blob) { window.alert("Sorry, the image could not be created in this browser."); return; }
+        showResult(blob, imageFileName(), "image");
+        el.imgDownload.click(); // start the download straight away; the preview stays up as a fallback
+      }, "image/png");
+    });
+  });
+  el.imgClose.addEventListener("click", closeImg);
+  el.imgSheet.addEventListener("pointerdown", function (e) { if (e.target === el.imgSheet) closeImg(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeImg(); });
+
+  document.querySelectorAll('input[name="arrowKind"]').forEach(function (r) {
+    r.addEventListener("change", function () { if (r.checked) arrowKind = r.value; });
+  });
+  el.arrowColour.value = state.arrowColour;
+  el.arrowColour.addEventListener("input", function () {
+    state.arrowColour = el.arrowColour.value; // only affects arrows drawn from now on
+    save();
+  });
+  function setDrawMode(on) {
+    drawMode = on;
+    el.drawBtn.setAttribute("aria-pressed", String(on));
+    el.drawBtn.textContent = on ? "Done drawing" : "Draw arrows";
+    el.drawBar.hidden = !on;
+    el.pitch.classList.toggle("drawing", on);
+    if (on) { closeCard(); closeOpp(); }
+  }
+  function setMoveMode(on) {
+    moveMode = on;
+    el.moveBtn.setAttribute("aria-pressed", String(on));
+    el.moveBtn.textContent = on ? "Done moving" : "Move players";
+    el.moveBar.hidden = !on;
+    el.pitch.classList.toggle("moving", on);
+    if (on) { closeCard(); closeOpp(); }
+    else { moved = {}; renderTokens(); } // switching the mode off puts everyone back
+  }
+  el.drawBtn.addEventListener("click", function () {
+    if (!drawMode && moveMode) setMoveMode(false); // the two modes can't be on together
+    setDrawMode(!drawMode);
+  });
+  el.moveBtn.addEventListener("click", function () {
+    if (!moveMode && drawMode) setDrawMode(false);
+    setMoveMode(!moveMode);
+  });
+  el.resetMoves.addEventListener("click", function () {
+    moved = {};
+    renderTokens();
+  });
+  el.clearArrows.addEventListener("click", function () {
+    const any = Object.keys(state.arrows).some(function (k) { return state.arrows[k].length; }) ||
+      state.opps.some(function (o) { return o.arrows.length || o.run; }) || state.ball.arrows.length > 0 ||
+      !!state.ball.run || Object.keys(state.runs).length > 0;
+    if (!any) return;
+    if (!confirmTap(el.clearArrows, "Tap again to remove")) return;
+    state.arrows = {};
+    state.opps.forEach(function (o) { o.arrows = []; o.run = null; });
+    state.ball.arrows = [];
+    state.ball.run = null;
+    state.runs = {};
+    save();
+    renderArrows();
+  });
+
+  // ---------- Init ----------
+  applyColours();
+  renderTitle();
+  renderTokens();
+  renderBall();
+})();
+
+</script>
 </body>
-
 </html>
