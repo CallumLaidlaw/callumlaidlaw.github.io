@@ -372,6 +372,8 @@ input[type="color"] {
   border-radius: 6px;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
 }
+.img-preview[hidden] { display: none; } /* display: block above would otherwise override hidden */
+#imgSheet .card { max-height: calc(100vh - 24px); overflow-y: auto; }
 a.btn {
   display: inline-block;
   text-align: center;
@@ -386,7 +388,6 @@ a.btn {
 a.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; flex: 1; }
 #imgShare { flex: 1; }
 #imgShare:not([hidden]) + a.btn.primary { background: #fff; color: var(--ink); border-color: var(--line); font-weight: 400; }
-.rec-canvas { position: fixed; left: -10000px; top: 0; pointer-events: none; }
 
 @media (min-width: 640px) {
   .sheet { align-items: center; }
@@ -515,7 +516,7 @@ a.btn.primary { background: var(--accent); border-color: var(--accent); color: #
       </div>
     </div>
 
-    <p class="help">Tap a position to add a player. Press and hold a player, then drag onto another position to swap them. Add opposition players from Options, then drag them anywhere. Draw movement arrows, then press Play to see everyone make their run, or share it as a GIF or video from Options.</p>
+    <p class="help">Tap a position to add a player. Press and hold a player, then drag onto another position to swap them. Add opposition players from Options, then drag them anywhere. Draw movement arrows, then press Play to see everyone make their run, or share it as a GIF from Options.</p>
 
     <details class="section" id="options">
       <summary>Options</summary>
@@ -581,7 +582,6 @@ a.btn.primary { background: var(--accent); border-color: var(--accent); color: #
           <div class="btn-row">
             <button type="button" id="saveImgBtn" class="ghost">Save as image</button>
             <button type="button" id="gifBtn" class="ghost" disabled>Share movement as GIF</button>
-            <button type="button" id="vidBtn" class="ghost" disabled>Share movement as video</button>
             <button type="button" id="clearAll" class="ghost">Clear all</button>
           </div>
         </div>
@@ -644,7 +644,6 @@ a.btn.primary { background: var(--accent); border-color: var(--accent); color: #
         <button type="button" id="imgClose" class="close" aria-label="Close">&times;</button>
       </div>
       <img id="imgPreview" class="img-preview" alt="Lineout pitch">
-      <video id="vidPreview" class="img-preview" controls loop muted playsinline hidden></video>
       <div class="card-actions">
         <button type="button" id="imgShare" class="primary" hidden>Share</button>
         <a id="imgDownload" class="btn primary" download="lineout.png" href="#">Download image</a>
@@ -817,8 +816,6 @@ a.btn.primary { background: var(--accent); border-color: var(--accent); color: #
   function findOpp(id) { return state.opps.find(function (o) { return o.id === id; }); }
   el.playBtn = $("playBtn");
   el.gifBtn = $("gifBtn");
-  el.vidBtn = $("vidBtn");
-  el.vidPreview = $("vidPreview");
   el.imgShare = $("imgShare");
   el.imgTitle = $("imgTitle");
   el.imgHint = $("imgHint");
@@ -863,10 +860,10 @@ a.btn.primary { background: var(--accent); border-color: var(--accent); color: #
     if (play.state !== "idle") return;
     el.playBtn.innerHTML = "&#9654; Play";
     el.playBtn.disabled = !hasMoves();
-    if (!exportBusy) { el.gifBtn.disabled = !hasMoves(); el.vidBtn.disabled = !hasMoves(); }
+    if (!exportBusy) el.gifBtn.disabled = !hasMoves();
   }
 
-  // Where everyone is t ms into the run (t = null: their starting spots). Used for the GIF and video.
+  // Where everyone is t ms into the run (t = null: their starting spots). Used for the GIF.
   function runAt(origin, run, t) {
     if (!run || t === null) return { x: origin.x, y: origin.y };
     const e = ease(clamp(t / STEP_MS, 0, 1));
@@ -1835,23 +1832,18 @@ a.btn.primary { background: var(--accent); border-color: var(--accent); color: #
   }
   function imageFileName() { return baseFileName() + ".png"; }
 
-  // Shows the finished file with Download, plus Share where the device can share files (most phones)
+  // Shows the finished image or GIF with Download, plus Share where the device can share files (most phones)
   let shareFile = null;
   function showResult(blob, fname, kind) {
     if (imgUrl) URL.revokeObjectURL(imgUrl);
     imgUrl = URL.createObjectURL(blob);
-    const words = { image: "image", gif: "GIF", video: "video" }[kind];
+    const words = { image: "image", gif: "GIF" }[kind];
     el.imgTitle.textContent = kind === "image" ? "Your lineout image" : "Your movement " + words;
-    el.vidPreview.hidden = kind !== "video";
-    el.imgPreview.hidden = kind === "video";
-    if (kind === "video") { el.vidPreview.src = imgUrl; el.vidPreview.play().catch(function () {}); }
-    else { el.vidPreview.removeAttribute("src"); el.imgPreview.src = imgUrl; }
+    el.imgPreview.src = imgUrl;
     el.imgDownload.href = imgUrl;
     el.imgDownload.setAttribute("download", fname);
     el.imgDownload.textContent = "Download " + words;
-    el.imgHint.textContent = kind === "video"
-      ? "If it doesn't download, use the video's menu to save it."
-      : "If it doesn't download, press and hold the " + words + " to save it.";
+    el.imgHint.textContent = "If it doesn't download, press and hold the " + words + " to save it.";
     shareFile = null;
     try {
       const f = new File([blob], fname, { type: blob.type });
@@ -1867,7 +1859,7 @@ a.btn.primary { background: var(--accent); border-color: var(--accent); color: #
 
   let imgUrl = null;
 
-  // ---------- Share the movement as a GIF or a video ----------
+  // ---------- Share the movement as a GIF ----------
   // Timeline: a short pause on the starting spots, the run, then a pause at the end.
   const HOLD_START = 700, HOLD_END = 1300;
   const CLIP_MS = HOLD_START + STEP_MS + HOLD_END;
@@ -1893,7 +1885,6 @@ a.btn.primary { background: var(--accent); border-color: var(--accent); color: #
       btn.dataset.label = btn.dataset.label || btn.textContent;
       btn.textContent = text;
       el.gifBtn.disabled = true;
-      el.vidBtn.disabled = true;
     } else {
       btn.textContent = btn.dataset.label;
       delete btn.dataset.label;
@@ -2027,56 +2018,7 @@ a.btn.primary { background: var(--accent); border-color: var(--accent); color: #
     });
   });
 
-  // --- Video: the clip is played on a hidden canvas and recorded in real time ---
-  function videoType() {
-    if (typeof MediaRecorder === "undefined" || !HTMLCanvasElement.prototype.captureStream) return null;
-    const types = ["video/mp4;codecs=avc1.42E01E", "video/mp4;codecs=avc1", "video/mp4",
-      "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
-    for (let i = 0; i < types.length; i++) {
-      try { if (MediaRecorder.isTypeSupported(types[i])) return types[i]; } catch (e) { /* try the next */ }
-    }
-    return null;
-  }
-  el.vidBtn.addEventListener("click", function () {
-    if (exportBusy || !hasMoves()) return;
-    const type = videoType();
-    if (!type) { flash(el.vidBtn, "Video isn't supported here: try the GIF"); return; }
-    setBusy(el.vidBtn, "Recording video\u2026");
-    const W = 720, H = 1072;
-    const canvas = document.createElement("canvas");
-    canvas.width = W; canvas.height = H;
-    canvas.className = "rec-canvas";
-    document.body.appendChild(canvas);
-    const ctx = canvas.getContext("2d");
-    function done(blob) {
-      canvas.remove();
-      setBusy(el.vidBtn, null);
-      if (!blob || !blob.size) { flash(el.vidBtn, "Sorry, the video couldn't be made"); return; }
-      showResult(blob, baseFileName() + " movement." + (type.indexOf("mp4") !== -1 ? "mp4" : "webm"), "video");
-    }
-    loadBallImage().then(function (ballImg) {
-      drawClipFrame(ctx, ballImg, W, H, 0);
-      const stream = canvas.captureStream(30);
-      const chunks = [];
-      const rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 5000000 });
-      rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
-      rec.onstop = function () {
-        stream.getTracks().forEach(function (t) { t.stop(); });
-        done(new Blob(chunks, { type: type.split(";")[0] }));
-      };
-      rec.onerror = function () { done(null); };
-      rec.start(100);
-      const t0 = performance.now();
-      function tick(now) {
-        const ms = clamp(now - t0, 0, CLIP_MS);
-        drawClipFrame(ctx, ballImg, W, H, ms);
-        if (ms < CLIP_MS) requestAnimationFrame(tick);
-        else setTimeout(function () { rec.stop(); }, 200);
-      }
-      requestAnimationFrame(tick);
-    }).catch(function () { done(null); });
-  });
-  function closeImg() { el.imgSheet.hidden = true; el.vidPreview.pause(); }
+  function closeImg() { el.imgSheet.hidden = true; }
 
   el.saveImg.addEventListener("click", function () {
     const label = el.saveImg.textContent;
@@ -2089,7 +2031,6 @@ a.btn.primary { background: var(--accent); border-color: var(--accent); color: #
         el.saveImg.textContent = label;
         if (!blob) { window.alert("Sorry, the image could not be created in this browser."); return; }
         showResult(blob, imageFileName(), "image");
-        el.imgDownload.click(); // start the download straight away; the preview stays up as a fallback
       }, "image/png");
     });
   });
