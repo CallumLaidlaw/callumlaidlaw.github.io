@@ -394,13 +394,82 @@ a.btn.primary { background: var(--accent); border-color: var(--accent); color: #
   .card { border-radius: 18px; }
 }
 
+/* Desktop: everything fits in the window with no page scroll. The pitch fills the height that is left,
+   count / title / Play share one row, and the options sit beside it in two columns.
+   Phones keep the pitch with the options underneath. */
+@media (min-width: 900px) {
+  .site-header { height: 46px; padding: 0 16px; display: flex; align-items: center; justify-content: center; }
+  .app {
+    max-width: 1400px;
+    height: calc(100vh - 46px);
+    height: calc(100dvh - 46px);
+    padding: 12px 20px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(430px, 40vw, 580px);
+    gap: 20px;
+  }
+  .stage {
+    min-height: 0;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+    column-gap: 10px;
+  }
+  .topbar { display: contents; }
+  #count { grid-row: 1; grid-column: 1; align-self: center; }
+  .match-title { grid-row: 1; grid-column: 2; margin: 0; align-self: center; }
+  .match-teams { font-size: 1.1rem; line-height: 1.2; }
+  #playBtn { grid-row: 1; grid-column: 3; align-self: center; margin: 0; }
+  #moveBar { grid-row: 2; grid-column: 1 / -1; margin: 8px 0 0; }
+  #drawBar { grid-row: 3; grid-column: 1 / -1; margin: 8px 0 0; }
+  .pitch-wrap {
+    grid-row: 4; grid-column: 1 / -1;
+    min-height: 0;
+    margin-top: 10px;
+    container-type: size;
+    display: flex;
+    justify-content: center;
+  }
+  .pitch-wrap .pitch { width: min(100cqw, 100cqh * 623 / 928); height: auto; flex: none; }
+  .help { grid-row: 5; grid-column: 1 / -1; margin: 8px 0 0; font-size: 0.78rem; }
+
+  /* Options as a grid of tiles, two per row, each pair the same height:
+     players per side | tools, opposition | lineout, game info | jerseys */
+  #options { margin: 0; align-self: start; max-height: 100%; overflow-y: auto; }
+  #options > summary { display: none; }
+  #options .section-body {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding: 14px;
+  }
+  #options .group {
+    align-content: start;
+    gap: 10px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #f7f9f8;
+  }
+  #options .group + .group { border-top: 1px solid var(--line); padding-top: 12px; }
+  #options .group:nth-child(6) { order: 1; }                      /* lineout next to opposition */
+  #options .group:nth-child(4), #options .group:nth-child(5) { order: 2; }
+  #options .group .colours { gap: 8px; }
+  #options .colours .field { grid-template-rows: 1fr auto; } /* boxes line up even when a label wraps */
+  #options .btn-row { gap: 6px; }
+  #options input[type="text"] { padding: 7px 10px; font-size: 0.92rem; }
+  #options input[type="color"] { height: 32px; }
+  #options .btn-row button { padding: 7px 11px; font-size: 0.84rem; }
+}
+
 /* Printing / Save as PDF: the pitch only, edge to edge, no border or surrounding page content */
 @page { margin: 0; }
 @media print {
   html, body { margin: 0; padding: 0; background: #fff; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .site-header, .topbar, .drawbar, .match-title, .help, .section, .sheet { display: none !important; }
-  .app { max-width: none; margin: 0; padding: 0; }
+  .app { max-width: none; margin: 0; padding: 0; display: block; height: auto; }
+  .pitch-wrap { display: block; container-type: normal; margin: 0; }
   .pitch {
     width: min(100vw, calc(100vh * 623 / 928));
     margin: 0 auto;
@@ -419,6 +488,7 @@ a.btn.primary { background: var(--accent); border-color: var(--accent); color: #
   </header>
 
   <main class="app">
+    <div class="stage">
     <div class="topbar">
       <div class="count" id="count" aria-live="polite">0 of 15</div>
       <button type="button" id="playBtn" class="primary" disabled>&#9654; Play</button>
@@ -445,6 +515,7 @@ a.btn.primary { background: var(--accent); border-color: var(--accent); color: #
       <div class="match-fixture" id="fixtureLine"></div>
     </div>
 
+    <div class="pitch-wrap">
     <div id="pitch" class="pitch">
       <svg class="markings" viewBox="0 0 623 928" preserveAspectRatio="none" aria-hidden="true"
            fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="2">
@@ -515,8 +586,10 @@ a.btn.primary { background: var(--accent); border-color: var(--accent); color: #
         </svg>
       </div>
     </div>
+    </div>
 
     <p class="help">Tap a position to add a player. Press and hold a player, then drag onto another position to swap them. Add opposition players from Options, then drag them anywhere. Draw movement arrows, then press Play to see everyone make their run, or share it as a GIF from Options.</p>
+    </div>
 
     <details class="section" id="options">
       <summary>Options</summary>
@@ -2095,6 +2168,13 @@ a.btn.primary { background: var(--accent); border-color: var(--accent); color: #
   });
 
   // ---------- Init ----------
+  // On desktop the options always sit open beside the pitch
+  if (window.matchMedia) {
+    const desk = window.matchMedia("(min-width: 900px)");
+    const openOnDesk = function () { if (desk.matches) $("options").open = true; };
+    openOnDesk();
+    if (desk.addEventListener) desk.addEventListener("change", openOnDesk);
+  }
   applyColours();
   renderTitle();
   renderTokens();
