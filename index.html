@@ -156,6 +156,7 @@ button[aria-pressed="true"] { background: var(--accent); border-color: var(--acc
 .pitch.drawing .arrows .hit { pointer-events: stroke; cursor: pointer; }
 .pitch.drawing .token { cursor: crosshair; touch-action: none; }
 .pitch.moving .token { cursor: move; touch-action: none; }
+.pitch.moving.drawing .token { cursor: crosshair; }
 .pitch.playing .token, .pitch.playing .ball { pointer-events: none; }
 .pitch.playing .arrows { opacity: 0.45; }
 .pitch.playing .token .name.empty { visibility: hidden; }
@@ -413,7 +414,7 @@ a.btn.primary { background: var(--accent); border-color: var(--accent); color: #
 </head>
 <body>
   <header class="site-header">
-    <h1>Gaelic Football Lineout</h1>
+    <h1>Gaelic Football Lineout and Tactics Builder</h1>
   </header>
 
   <main class="app">
@@ -423,7 +424,8 @@ a.btn.primary { background: var(--accent); border-color: var(--accent); color: #
     </div>
 
     <div id="moveBar" class="drawbar" hidden>
-      <span>Drag any player anywhere on the pitch. Switch this off to put everyone back in position.</span>
+      <span>Drag any player anywhere on the pitch. Turn on Draw arrows to draw from where they are now. Press Done moving to put everyone back in position.</span>
+      <button type="button" id="moveDraw" class="ghost" aria-pressed="false">Draw arrows</button>
       <button type="button" id="resetMoves" class="ghost">Reset now</button>
     </div>
 
@@ -2103,10 +2105,14 @@ a.btn.primary { background: var(--accent); border-color: var(--accent); color: #
     state.arrowColour = el.arrowColour.value; // only affects arrows drawn from now on
     save();
   });
+  const moveDrawBtn = $("moveDraw");
   function setDrawMode(on) {
+    if (play.state !== "idle") { stopPlay(); renderTokens(); } // drawing starts from everyone's spots
     drawMode = on;
-    el.drawBtn.setAttribute("aria-pressed", String(on));
-    el.drawBtn.textContent = on ? "Done drawing" : "Draw arrows";
+    [el.drawBtn, moveDrawBtn].forEach(function (b) {
+      b.setAttribute("aria-pressed", String(on));
+      b.textContent = on ? "Done drawing" : "Draw arrows";
+    });
     el.drawBar.hidden = !on;
     el.pitch.classList.toggle("drawing", on);
     if (on) { closeCard(); closeOpp(); }
@@ -2120,12 +2126,12 @@ a.btn.primary { background: var(--accent); border-color: var(--accent); color: #
     if (on) { closeCard(); closeOpp(); }
     else { moved = {}; renderTokens(); } // switching the mode off puts everyone back
   }
-  el.drawBtn.addEventListener("click", function () {
-    if (!drawMode && moveMode) setMoveMode(false); // the two modes can't be on together
-    setDrawMode(!drawMode);
-  });
+  // Drawing can be turned on while players are moved: they keep their new spots and the arrows
+  // start from there. While drawing, a drag draws an arrow; turn drawing off to move players again.
+  el.drawBtn.addEventListener("click", function () { setDrawMode(!drawMode); });
+  moveDrawBtn.addEventListener("click", function () { setDrawMode(!drawMode); });
   el.moveBtn.addEventListener("click", function () {
-    if (!moveMode && drawMode) setDrawMode(false);
+    if (!moveMode && drawMode) setDrawMode(false); // turning moving on means drags move players again
     setMoveMode(!moveMode);
   });
   el.resetMoves.addEventListener("click", function () {
