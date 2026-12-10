@@ -1,367 +1,660 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Gaelic Football Lineout Builder</title>
   <style>
-:root {
-  --ink: #17231c;
-  --muted: #5d6b63;
-  --bg: #f1f4f2;
-  --card: #ffffff;
-  --line: #d6ded9;
-  --accent: #14703f;
-  --jf: #1a1a1a;       /* outfield jersey */
-  --jt: #d6283a;       /* trim and numbers */
-  --gkf: #d6283a;      /* goalkeeper jersey */
-  --gkt: #ffffff;      /* goalkeeper trim and number */
-}
+    :root {
+      --ink: #17231c;
+      --muted: #5d6b63;
+      --bg: #f1f4f2;
+      --card: #ffffff;
+      --line: #d6ded9;
+      --accent: #14703f;
+      --jf: #1a1a1a;
+      /* outfield jersey */
+      --jt: #d6283a;
+      /* trim and numbers */
+      --gkf: #d6283a;
+      /* goalkeeper jersey */
+      --gkt: #ffffff;
+      /* goalkeeper trim and number */
+    }
 
-* { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
-body {
-  margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  background: var(--bg);
-  color: var(--ink);
-  line-height: 1.4;
-}
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.4;
+    }
 
-.site-header {
-  background: #0f3d26;
-  color: #fff;
-  padding: 12px 16px;
-  text-align: center;
-}
-.site-header h1 { margin: 0; font-size: 1.2rem; }
+    .site-header {
+      background: #0f3d26;
+      color: #fff;
+      padding: 12px 16px;
+      text-align: center;
+    }
 
-.app {
-  max-width: 560px;
-  margin: 0 auto;
-  padding: 12px 12px 40px;
-}
+    .site-header h1 {
+      margin: 0;
+      font-size: 1.2rem;
+    }
 
-/* Top bar */
-.topbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 10px;
-  margin-bottom: 10px;
-}
-.count {
-  font-weight: 700;
-  font-size: 0.9rem;
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: #fff;
-  border: 1px solid var(--line);
-}
-.seg {
-  display: inline-flex;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: #fff;
-  overflow: hidden;
-}
-.seg label { cursor: pointer; }
-.seg input { position: absolute; opacity: 0; pointer-events: none; }
-.seg span {
-  display: block;
-  padding: 6px 12px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--muted);
-}
-.seg input:checked + span { background: var(--accent); color: #fff; }
-.seg input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: -2px; }
-.top-actions { margin-left: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
-.top-actions button { white-space: nowrap; padding: 8px 12px; }
+    .app {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 12px 12px 40px;
+    }
 
-button {
-  font: inherit;
-  font-size: 0.88rem;
-  padding: 8px 14px;
-  border-radius: 10px;
-  border: 1px solid var(--line);
-  background: #fff;
-  color: var(--ink);
-  cursor: pointer;
-}
-button:hover { background: #eef3f0; }
-button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
-button.primary:hover { background: #0f5a32; }
+    /* Top bar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 10px;
+      margin-bottom: 10px;
+    }
 
-button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .count {
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--line);
+    }
 
-.drawbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-  margin-bottom: 10px;
-  padding: 8px 12px;
-  border-radius: 10px;
-  background: #fff8d6;
-  border: 1px solid #ecd48a;
-  font-size: 0.85rem;
-}
-.drawbar[hidden] { display: none; }
-.drawbar span { flex: 1 1 200px; }
-.drawbar .inline { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
-.drawbar input[type="color"] { width: 40px; height: 30px; padding: 1px; }
+    .seg {
+      display: flex;
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+      overflow: hidden;
+    }
 
-/* Title above pitch */
-.match-title { text-align: center; margin-bottom: 8px; }
-.match-teams { font-weight: 800; font-size: 1.2rem; }
-.match-fixture { font-size: 0.85rem; color: var(--muted); min-height: 1em; }
+    .seg label {
+      flex: 1;
+      cursor: pointer;
+      text-align: center;
+    }
 
-/* Pitch */
-.pitch {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 623 / 928;
-  container-type: inline-size;
-  background-color: #348c3f;
-  background-image:
-    repeating-linear-gradient(0deg, #348c3f 0%, #348c3f 12.5%, #3b9746 12.5%, #3b9746 25%);
-  border-radius: 6px;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-}
-.markings {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.85);
-  stroke-width: 2;
-  pointer-events: none;
-}
-.markings .dash { stroke-dasharray: 10 8; }
+    .seg input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
 
-.arrows {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-.arrows .hit { fill: none; stroke: transparent; stroke-width: 30; pointer-events: none; }
-.pitch.drawing .arrows .hit { pointer-events: stroke; cursor: pointer; }
-.pitch.drawing .token { cursor: crosshair; touch-action: none; }
-.pitch.moving .token { cursor: move; touch-action: none; }
+    .seg span {
+      display: block;
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
 
-.tokens { position: absolute; inset: 0; pointer-events: none; }
+    .seg input:checked+span {
+      background: var(--accent);
+      color: #fff;
+    }
 
-/* Ball: draggable anywhere, always above the jerseys */
-.ball {
-  position: absolute;
-  z-index: 20;
-  width: 7.5%;
-  aspect-ratio: 1;
-  transform: translate(-50%, -50%);
-  cursor: grab;
-  touch-action: none;
-  -webkit-tap-highlight-color: transparent;
-  outline: none;
-}
-.ball[hidden] { display: none; }
-.ball::after { content: ""; position: absolute; inset: -35%; border-radius: 50%; } /* larger touch target */
-.ball svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45));
-}
-.ball.dragging { cursor: grabbing; transform: translate(-50%, -50%) scale(1.2); }
-.ball:focus-visible svg { outline: 3px solid #fff7a8; outline-offset: 2px; border-radius: 50%; }
+    .seg input:focus-visible+span {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
 
-.token {
-  position: absolute;
-  width: 11.5%;
-  aspect-ratio: 1;
-  transform: translate(-50%, -50%);
-  cursor: pointer;
-  touch-action: pan-y;
-  pointer-events: auto;
-  -webkit-tap-highlight-color: transparent;
-  outline: none;
-}
-.token svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
-}
-.token .body { fill: var(--jf); }
-.token .trim { fill: none; stroke: var(--jt); stroke-width: 5; stroke-linejoin: round; }
-.token .num {
-  fill: var(--jt);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  font-weight: 800;
-  font-size: 34px;
-  text-anchor: middle;
-}
-.token.gk .body { fill: var(--gkf); }
-.token.gk .trim { stroke: var(--gkt); }
-.token.gk .num { fill: var(--gkt); }
+    .top-actions {
+      margin-left: auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 6px;
+    }
 
-.token .name {
-  position: absolute;
-  top: 100%;
-  left: 50%;
-  transform: translateX(-50%);
-  margin-top: 0.2em;
-  max-width: 30cqw;
-  padding: 0.15em 0.6em;
-  border-radius: 6px;
-  background: rgba(0, 0, 0, 0.62);
-  color: #fff;
-  font-size: 11px;
-  font-size: clamp(9px, 2.3cqw, 14px);
-  font-weight: 700;
-  text-transform: uppercase;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  pointer-events: none;
-}
-.token .name.empty {
-  background: rgba(0, 0, 0, 0.28);
-  color: rgba(255, 255, 255, 0.85);
-  font-weight: 600;
-  text-transform: none;
-}
+    .top-actions button {
+      white-space: nowrap;
+      padding: 8px 12px;
+    }
 
-.token:focus-visible::before,
-.token.active::before,
-.token.drop-target::before {
-  content: "";
-  position: absolute;
-  inset: -12%;
-  border-radius: 50%;
-  border: 3px solid #fff7a8;
-  pointer-events: none;
-}
-.token.drop-target::before { border-color: #ffffff; background: rgba(255, 255, 255, 0.25); }
-.token.dragging {
-  z-index: 10;
-  cursor: grabbing;
-  transform: translate(-50%, -50%) scale(1.15);
-}
+    button {
+      font: inherit;
+      font-size: 0.88rem;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      cursor: pointer;
+    }
 
-.help { font-size: 0.82rem; color: var(--muted); text-align: center; margin: 10px 8px 14px; }
+    button:hover {
+      background: #eef3f0;
+    }
 
-/* Collapsible sections */
-.section {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  margin-bottom: 8px;
-}
-.section summary {
-  padding: 12px 14px;
-  font-weight: 700;
-  cursor: pointer;
-  list-style: none;
-}
-.section summary::-webkit-details-marker { display: none; }
-.section summary::after { content: "+"; float: right; color: var(--muted); font-weight: 400; }
-.section[open] summary::after { content: "\2212"; }
-.section-body { padding: 0 14px 14px; display: grid; gap: 10px; }
-.section-body.colours { grid-template-columns: repeat(2, 1fr); }
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
 
-.field { display: grid; gap: 4px; font-size: 0.85rem; }
-.field > span { font-weight: 600; }
+    button.primary:hover {
+      background: #0f5a32;
+    }
 
-input[type="text"] {
-  width: 100%;
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  font: inherit;
-  font-size: 1rem;
-  color: var(--ink);
-  background: #fff;
-}
-input[type="text"]:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
-input[type="color"] {
-  width: 100%;
-  height: 40px;
-  padding: 2px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: #fff;
-  cursor: pointer;
-}
+    button[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
 
-/* Player card */
-.sheet {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  background: rgba(10, 20, 14, 0.4);
-}
-.sheet[hidden] { display: none; }
-.card {
-  width: 100%;
-  max-width: 480px;
-  background: #fff;
-  border-radius: 18px 18px 0 0;
-  padding: 16px 16px 20px;
-  display: grid;
-  gap: 12px;
-  box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.25);
-  touch-action: pan-y;
-}
-.card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-.card h2 { margin: 0; font-size: 1.15rem; }
-.progress { margin: 2px 0 0; font-size: 0.82rem; color: var(--muted); }
-.close {
-  padding: 0 10px;
-  font-size: 1.6rem;
-  line-height: 1.2;
-  border: 0;
-  background: transparent;
-  color: var(--muted);
-}
-.warn { margin: -4px 0 0; font-size: 0.82rem; color: #a5341f; }
-.card-actions { display: flex; justify-content: space-between; gap: 10px; }
-.card-actions .primary { flex: 1; }
-.hint { margin: 0; font-size: 0.75rem; color: var(--muted); text-align: center; }
+    .drawbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
+      margin-bottom: 10px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: #fff8d6;
+      border: 1px solid #ecd48a;
+      font-size: 0.85rem;
+    }
 
-@media (min-width: 640px) {
-  .sheet { align-items: center; }
-  .card { border-radius: 18px; }
-}
+    .drawbar[hidden] {
+      display: none;
+    }
 
-/* Printing / Save as PDF: the pitch only, edge to edge, no border or surrounding page content */
-@page { margin: 0; }
-@media print {
-  html, body { margin: 0; padding: 0; background: #fff; }
-  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .site-header, .topbar, .drawbar, .match-title, .help, .section, .sheet { display: none !important; }
-  .app { max-width: none; margin: 0; padding: 0; }
-  .pitch {
-    width: min(100vw, calc(100vh * 623 / 928));
-    margin: 0 auto;
-    border-radius: 0;
-    break-inside: avoid;
-  }
-  .token .name.empty { display: none; }
-  .token.active::before, .token:focus-visible::before, .ball:focus-visible svg { outline: none; border: 0; }
-}
+    .drawbar span {
+      flex: 1 1 200px;
+    }
 
-</style>
+    .drawbar .inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+
+    .drawbar input[type="color"] {
+      width: 40px;
+      height: 30px;
+      padding: 1px;
+    }
+
+    /* Title above pitch */
+    .match-title {
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .match-teams {
+      font-weight: 800;
+      font-size: 1.2rem;
+    }
+
+    .match-fixture {
+      font-size: 0.85rem;
+      color: var(--muted);
+      min-height: 1em;
+    }
+
+    /* Pitch */
+    .pitch {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 623 / 928;
+      container-type: inline-size;
+      background-color: #348c3f;
+      background-image:
+        repeating-linear-gradient(0deg, #348c3f 0%, #348c3f 12.5%, #3b9746 12.5%, #3b9746 25%);
+      border-radius: 6px;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .markings {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.85);
+      stroke-width: 2;
+      pointer-events: none;
+    }
+
+    .markings .dash {
+      stroke-dasharray: 10 8;
+    }
+
+    .arrows {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .arrows .hit {
+      fill: none;
+      stroke: transparent;
+      stroke-width: 30;
+      pointer-events: none;
+    }
+
+    .pitch.drawing .arrows .hit {
+      pointer-events: stroke;
+      cursor: pointer;
+    }
+
+    .pitch.drawing .token {
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .pitch.moving .token {
+      cursor: move;
+      touch-action: none;
+    }
+
+    .tokens {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    /* Ball: draggable anywhere, always above the jerseys */
+    .ball {
+      position: absolute;
+      z-index: 20;
+      width: 7.5%;
+      aspect-ratio: 1;
+      transform: translate(-50%, -50%);
+      cursor: grab;
+      touch-action: none;
+      -webkit-tap-highlight-color: transparent;
+      outline: none;
+    }
+
+    .ball[hidden] {
+      display: none;
+    }
+
+    .ball::after {
+      content: "";
+      position: absolute;
+      inset: -35%;
+      border-radius: 50%;
+    }
+
+    /* larger touch target */
+    .ball svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45));
+    }
+
+    .ball.dragging {
+      cursor: grabbing;
+      transform: translate(-50%, -50%) scale(1.2);
+    }
+
+    .ball:focus-visible svg {
+      outline: 3px solid #fff7a8;
+      outline-offset: 2px;
+      border-radius: 50%;
+    }
+
+    .token {
+      position: absolute;
+      width: 11.5%;
+      aspect-ratio: 1;
+      transform: translate(-50%, -50%);
+      cursor: pointer;
+      touch-action: pan-y;
+      pointer-events: auto;
+      -webkit-tap-highlight-color: transparent;
+      outline: none;
+    }
+
+    .token svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
+    }
+
+    .token .body {
+      fill: var(--jf);
+    }
+
+    .token .trim {
+      fill: none;
+      stroke: var(--jt);
+      stroke-width: 5;
+      stroke-linejoin: round;
+    }
+
+    .token .num {
+      fill: var(--jt);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-weight: 800;
+      font-size: 34px;
+      text-anchor: middle;
+    }
+
+    .token.gk .body {
+      fill: var(--gkf);
+    }
+
+    .token.gk .trim {
+      stroke: var(--gkt);
+    }
+
+    .token.gk .num {
+      fill: var(--gkt);
+    }
+
+    .token.opponent .body {
+      fill: #ffffff;
+    }
+
+    .token.opponent .trim {
+      stroke: #1769aa;
+    }
+
+    .token.opponent .num {
+      fill: #1769aa;
+    }
+
+    .token .name {
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      margin-top: 0.2em;
+      max-width: 30cqw;
+      padding: 0.15em 0.6em;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.62);
+      color: #fff;
+      font-size: 11px;
+      font-size: clamp(9px, 2.3cqw, 14px);
+      font-weight: 700;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+    }
+
+    .token .name.empty {
+      background: rgba(0, 0, 0, 0.28);
+      color: rgba(255, 255, 255, 0.85);
+      font-weight: 600;
+      text-transform: none;
+    }
+
+    .token:focus-visible::before,
+    .token.active::before,
+    .token.drop-target::before {
+      content: "";
+      position: absolute;
+      inset: -12%;
+      border-radius: 50%;
+      border: 3px solid #fff7a8;
+      pointer-events: none;
+    }
+
+    .token.drop-target::before {
+      border-color: #ffffff;
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .token.dragging {
+      z-index: 10;
+      cursor: grabbing;
+      transform: translate(-50%, -50%) scale(1.15);
+    }
+
+    .help {
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-align: center;
+      margin: 10px 8px 14px;
+    }
+
+    /* Collapsible sections */
+    .section {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      margin-bottom: 8px;
+    }
+
+    .section summary {
+      padding: 12px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      list-style: none;
+    }
+
+    .section summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .section summary::after {
+      content: "+";
+      float: right;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .section[open] summary::after {
+      content: "\2212";
+    }
+
+    .section-body {
+      padding: 0 14px 14px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .section-body.colours {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .field {
+      display: grid;
+      gap: 4px;
+      font-size: 0.85rem;
+    }
+
+    .field>span {
+      font-weight: 600;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font: inherit;
+      font-size: 1rem;
+      color: var(--ink);
+      background: #fff;
+    }
+
+    input[type="text"]:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    input[type="color"] {
+      width: 100%;
+      height: 40px;
+      padding: 2px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+      cursor: pointer;
+    }
+
+    /* Player card */
+    .sheet {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      background: rgba(10, 20, 14, 0.4);
+    }
+
+    .sheet[hidden] {
+      display: none;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 480px;
+      background: #fff;
+      border-radius: 18px 18px 0 0;
+      padding: 16px 16px 20px;
+      display: grid;
+      gap: 12px;
+      box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.25);
+      touch-action: pan-y;
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+
+    .progress {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .close {
+      padding: 0 10px;
+      font-size: 1.6rem;
+      line-height: 1.2;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+    }
+
+    .warn {
+      margin: -4px 0 0;
+      font-size: 0.82rem;
+      color: #a5341f;
+    }
+
+    .card-actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card-actions .primary {
+      flex: 1;
+    }
+
+    .hint {
+      margin: 0;
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    @media (min-width: 640px) {
+      .sheet {
+        align-items: center;
+      }
+
+      .card {
+        border-radius: 18px;
+      }
+    }
+
+    /* Printing / Save as PDF: the pitch only, edge to edge, no border or surrounding page content */
+    @page {
+      margin: 0;
+    }
+
+    @media print {
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: #fff;
+      }
+
+      * {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .site-header,
+      .topbar,
+      .drawbar,
+      .match-title,
+      .help,
+      .section,
+      .sheet {
+        display: none !important;
+      }
+
+      .app {
+        max-width: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      .pitch {
+        width: min(100vw, calc(100vh * 623 / 928));
+        margin: 0 auto;
+        border-radius: 0;
+        break-inside: avoid;
+      }
+
+      .token .name.empty {
+        display: none;
+      }
+
+      .token.active::before,
+      .token:focus-visible::before,
+      .ball:focus-visible svg {
+        outline: none;
+        border: 0;
+      }
+    }
+  </style>
 </head>
+
 <body>
   <header class="site-header">
     <h1>Gaelic Football Lineout</h1>
@@ -370,19 +663,6 @@ input[type="color"] {
   <main class="app">
     <div class="topbar">
       <div class="count" id="count" aria-live="polite">0 of 15</div>
-
-      <div class="seg" role="radiogroup" aria-label="Players per side">
-        <label><input type="radio" name="mode" value="15" checked><span>15-a-side</span></label>
-        <label><input type="radio" name="mode" value="13"><span>13-a-side</span></label>
-      </div>
-
-      <div class="top-actions">
-        <button type="button" id="ballBtn" class="ghost" aria-pressed="true">Ball</button>
-        <button type="button" id="moveBtn" class="ghost" aria-pressed="false">Move players</button>
-        <button type="button" id="drawBtn" class="ghost" aria-pressed="false">Draw arrows</button>
-        <button type="button" id="clearAll" class="ghost">Clear all</button>
-        <button type="button" id="printBtn" class="ghost">Print</button>
-      </div>
     </div>
 
     <div id="moveBar" class="drawbar" hidden>
@@ -402,8 +682,8 @@ input[type="color"] {
     </div>
 
     <div id="pitch" class="pitch">
-      <svg class="markings" viewBox="0 0 623 928" preserveAspectRatio="none" aria-hidden="true"
-           fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="2">
+      <svg class="markings" viewBox="0 0 623 928" preserveAspectRatio="none" aria-hidden="true" fill="none"
+        stroke="#ffffff" stroke-opacity="0.85" stroke-width="2">
         <rect x="1" y="1" width="621" height="926" />
         <!-- full-width lines: 13m, 20m, 45m, 65m (and the same from the far end) -->
         <line x1="0" y1="81" x2="623" y2="81" />
@@ -433,46 +713,62 @@ input[type="color"] {
         <svg viewBox="0 0 100 100" aria-hidden="true">
           <defs>
             <radialGradient id="ballShade" cx="0.38" cy="0.32" r="0.8">
-              <stop offset="0" stop-color="#ffffff"/>
-              <stop offset="0.65" stop-color="#f3f3f3"/>
-              <stop offset="1" stop-color="#bdbdbd"/>
+              <stop offset="0" stop-color="#ffffff" />
+              <stop offset="0.65" stop-color="#f3f3f3" />
+              <stop offset="1" stop-color="#bdbdbd" />
             </radialGradient>
-            <clipPath id="ballClip"><circle cx="50" cy="50" r="46"/></clipPath>
+            <clipPath id="ballClip">
+              <circle cx="50" cy="50" r="46" />
+            </clipPath>
           </defs>
-          <circle cx="50" cy="50" r="46" fill="url(#ballShade)"/>
+          <circle cx="50" cy="50" r="46" fill="url(#ballShade)" />
           <!-- panel seams: a central band with the upper and lower panels meeting it -->
           <g clip-path="url(#ballClip)" fill="none" stroke-linecap="round">
             <g stroke="#9a9a9a" stroke-width="1.6">
-              <path d="M2 37 Q50 31 98 37"/>
-              <path d="M2 64 Q50 70 98 64"/>
-              <path d="M27 34 Q28 18 38 2"/>
-              <path d="M50 32 L50 2"/>
-              <path d="M73 34 Q72 18 62 2"/>
-              <path d="M27 67 Q28 82 38 98"/>
-              <path d="M50 69 L50 98"/>
-              <path d="M73 67 Q72 82 62 98"/>
+              <path d="M2 37 Q50 31 98 37" />
+              <path d="M2 64 Q50 70 98 64" />
+              <path d="M27 34 Q28 18 38 2" />
+              <path d="M50 32 L50 2" />
+              <path d="M73 34 Q72 18 62 2" />
+              <path d="M27 67 Q28 82 38 98" />
+              <path d="M50 69 L50 98" />
+              <path d="M73 67 Q72 82 62 98" />
             </g>
             <!-- stitching along the seams -->
             <g stroke="#666666" stroke-width="0.9" stroke-dasharray="1.2 1.8">
-              <path d="M2 37 Q50 31 98 37"/>
-              <path d="M2 64 Q50 70 98 64"/>
-              <path d="M27 34 Q28 18 38 2"/>
-              <path d="M50 32 L50 2"/>
-              <path d="M73 34 Q72 18 62 2"/>
-              <path d="M27 67 Q28 82 38 98"/>
-              <path d="M50 69 L50 98"/>
-              <path d="M73 67 Q72 82 62 98"/>
+              <path d="M2 37 Q50 31 98 37" />
+              <path d="M2 64 Q50 70 98 64" />
+              <path d="M27 34 Q28 18 38 2" />
+              <path d="M50 32 L50 2" />
+              <path d="M73 34 Q72 18 62 2" />
+              <path d="M27 67 Q28 82 38 98" />
+              <path d="M50 69 L50 98" />
+              <path d="M73 67 Q72 82 62 98" />
             </g>
           </g>
           <!-- size marking -->
-          <circle cx="40" cy="21" r="3.6" fill="none" stroke="#555555" stroke-width="0.9"/>
-          <text x="40" y="22.9" text-anchor="middle" font-size="5" font-weight="700" font-family="system-ui, sans-serif" fill="#444444">5</text>
-          <circle cx="50" cy="50" r="46" fill="none" stroke="#8c8c8c" stroke-width="2"/>
+          <circle cx="40" cy="21" r="3.6" fill="none" stroke="#555555" stroke-width="0.9" />
+          <text x="40" y="22.9" text-anchor="middle" font-size="5" font-weight="700" font-family="system-ui, sans-serif"
+            fill="#444444">5</text>
+          <circle cx="50" cy="50" r="46" fill="none" stroke="#8c8c8c" stroke-width="2" />
         </svg>
       </div>
     </div>
 
-    <p class="help">Tap a position to add a player. Press and hold a player, then drag onto another position to swap them.</p>
+    <p class="help">Tap a position to add a player. Press and hold a player, then drag onto another position to swap
+      them.</p>
+
+    <details class="section">
+      <summary>Controls</summary>
+      <div class="section-body">
+        <button type="button" id="ballBtn" class="ghost" aria-pressed="true">Ball</button>
+        <button type="button" id="moveBtn" class="ghost" aria-pressed="false">Move players</button>
+        <button type="button" id="drawBtn" class="ghost" aria-pressed="false">Draw arrows</button>
+        <!-- <button type="button" id="addOpponentBtn" class="ghost" aria-pressed="false">Add Opponent</button> -->
+        <button type="button" id="clearAll" class="ghost">Clear all</button>
+        <button type="button" id="shareBtn" class="primary">Share</button>
+      </div>
+    </details>
 
     <details class="section">
       <summary>Game info</summary>
@@ -483,6 +779,10 @@ input[type="color"] {
           <input type="text" id="oppName" maxlength="40" placeholder="e.g. RGU"></label>
         <label class="field"><span>Fixture info</span>
           <input type="text" id="fixtureInfo" maxlength="60" placeholder="e.g. Saturday 14 March, 2pm"></label>
+        <div class="seg" role="radiogroup" aria-label="Players per side">
+          <label><input type="radio" name="mode" value="15" checked><span>15-a-side</span></label>
+          <label><input type="radio" name="mode" value="13"><span>13-a-side</span></label>
+        </div>
       </div>
     </details>
 
@@ -499,6 +799,7 @@ input[type="color"] {
           <input type="color" id="colourGKTrim" value="#ffffff"></label>
       </div>
     </details>
+
   </main>
 
   <!-- Player card -->
@@ -526,696 +827,921 @@ input[type="color"] {
     </div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.min.js"></script>
   <script>
-(function () {
-  "use strict";
+    (function () {
+      "use strict";
 
-  // Fixed positions. x / y are percentages of the pitch (goalkeeper at the top, attacking down).
-  // In 13-a-side the Full Back and Full Forward slots are left out.
-  const SLOTS = [
-    { id: "gk",  title: "Goalkeeper",           num: 1,  x: 50, y: 5 },
-    { id: "rcb", title: "Right Corner Back",    num: 2,  x: 18, y: 23 },
-    { id: "fb",  title: "Full Back",            num: 3,  x: 50, y: 23, only15: true },
-    { id: "lcb", title: "Left Corner Back",     num: 4,  x: 82, y: 23 },
-    { id: "rwb", title: "Right Wing Back",      num: 5,  x: 18, y: 38 },
-    { id: "cb",  title: "Centre Back",          num: 6,  x: 50, y: 38 },
-    { id: "lwb", title: "Left Wing Back",       num: 7,  x: 82, y: 38 },
-    { id: "mf1", title: "Midfield",             num: 8,  x: 32, y: 53 },
-    { id: "mf2", title: "Midfield",             num: 9,  x: 68, y: 53 },
-    { id: "rwf", title: "Right Wing Forward",   num: 10, x: 18, y: 68 },
-    { id: "chf", title: "Centre Half Forward",  num: 11, x: 50, y: 68 },
-    { id: "lwf", title: "Left Wing Forward",    num: 12, x: 82, y: 68 },
-    { id: "rcf", title: "Right Corner Forward", num: 13, x: 18, y: 83 },
-    { id: "ff",  title: "Full Forward",         num: 14, x: 50, y: 83, only15: true },
-    { id: "lcf", title: "Left Corner Forward",  num: 15, x: 82, y: 83 }
-  ];
-  const BY_ID = {};
-  SLOTS.forEach(function (s) { BY_ID[s.id] = s; });
+      // Fixed positions. x / y are percentages of the pitch (goalkeeper at the top, attacking down).
+      // In 13-a-side the Full Back and Full Forward slots are left out.
+      const SLOTS = [
+        { id: "gk", title: "Goalkeeper", num: 1, x: 50, y: 5 },
+        { id: "rcb", title: "Right Corner Back", num: 2, x: 18, y: 23 },
+        { id: "fb", title: "Full Back", num: 3, x: 50, y: 23, only15: true },
+        { id: "lcb", title: "Left Corner Back", num: 4, x: 82, y: 23 },
+        { id: "rwb", title: "Right Wing Back", num: 5, x: 18, y: 38 },
+        { id: "cb", title: "Centre Back", num: 6, x: 50, y: 38 },
+        { id: "lwb", title: "Left Wing Back", num: 7, x: 82, y: 38 },
+        { id: "mf1", title: "Midfield", num: 8, x: 32, y: 53 },
+        { id: "mf2", title: "Midfield", num: 9, x: 68, y: 53 },
+        { id: "rwf", title: "Right Wing Forward", num: 10, x: 18, y: 68 },
+        { id: "chf", title: "Centre Half Forward", num: 11, x: 50, y: 68 },
+        { id: "lwf", title: "Left Wing Forward", num: 12, x: 82, y: 68 },
+        { id: "rcf", title: "Right Corner Forward", num: 13, x: 18, y: 83 },
+        { id: "ff", title: "Full Forward", num: 14, x: 50, y: 83, only15: true },
+        { id: "lcf", title: "Left Corner Forward", num: 15, x: 82, y: 83 }
+      ];
+      const BY_ID = {};
+      SLOTS.forEach(function (s) { BY_ID[s.id] = s; });
 
-  const STORAGE_KEY = "gaa-lineout-v2";
-  const OLD_KEY = "gaa-lineout-v1";
-  const COLOUR_RE = /^#[0-9a-f]{6}$/i;
+      const STORAGE_KEY = "gaa-lineout-v2";
+      const OLD_KEY = "gaa-lineout-v1";
+      const COLOUR_RE = /^#[0-9a-f]{6}$/i;
 
-  // ---------- State ----------
-  function defaultState() {
-    const slots = {};
-    SLOTS.forEach(function (s) { slots[s.id] = { name: "", num: String(s.num) }; });
-    return {
-      mode: 15, team: "", opp: "", fixture: "",
-      main: "#1a1a1a", trim: "#d6283a", gk: "#d6283a", gkTrim: "#ffffff",
-      arrowColour: "#ffd23f",
-      ball: { show: true, x: 50, y: 50 },
-      arrows: {}, // slot id -> [{ dx, dy }] offsets from the player, in % of the pitch
-      slots: slots
-    };
-  }
+      // ---------- State ----------
+      function defaultState() {
+        const slots = {};
+        SLOTS.forEach(function (s) { slots[s.id] = { name: "", num: String(s.num) }; });
+        return {
+          mode: 15, team: "", opp: "", fixture: "",
+          main: "#1a1a1a", trim: "#d6283a", gk: "#d6283a", gkTrim: "#ffffff",
+          arrowColour: "#ffd23f",
+          ball: { show: true, x: 50, y: 50 },
+          arrows: {}, // slot id -> [{ dx, dy }] offsets from the player, in % of the pitch
+          // opponents: [],
+          slots: slots,
+        };
+      }
 
-  function str(v, fallback) { return typeof v === "string" ? v : fallback; }
+      function str(v, fallback) { return typeof v === "string" ? v : fallback; }
 
-  function loadState() {
-    const st = defaultState();
-    try {
-      let raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const s = JSON.parse(raw);
-        st.mode = s.mode === 13 ? 13 : 15;
-        st.team = str(s.team, "");
-        st.opp = str(s.opp, "");
-        st.fixture = str(s.fixture, "");
-        ["main", "trim", "gk"].forEach(function (k) { if (COLOUR_RE.test(s[k])) st[k] = s[k]; });
-        st.gkTrim = COLOUR_RE.test(s.gkTrim) ? s.gkTrim : contrast(st.gk); // older saves had it automatic
-        if (COLOUR_RE.test(s.arrowColour)) st.arrowColour = s.arrowColour;
-        if (s.ball && isFinite(s.ball.x) && isFinite(s.ball.y)) {
-          st.ball = { show: s.ball.show !== false, x: clamp(Number(s.ball.x), 0, 100), y: clamp(Number(s.ball.y), 0, 100) };
-        }
-        if (s.arrows && typeof s.arrows === "object") {
-          SLOTS.forEach(function (d) {
-            const list = s.arrows[d.id];
-            if (Array.isArray(list)) {
-              st.arrows[d.id] = list.filter(function (a) {
-                return a && isFinite(a.dx) && isFinite(a.dy);
-              }).map(function (a) { return { dx: Number(a.dx), dy: Number(a.dy) }; });
+      function loadState() {
+        const st = defaultState();
+        try {
+          let raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const s = JSON.parse(raw);
+            st.mode = s.mode === 13 ? 13 : 15;
+            st.team = str(s.team, "");
+            st.opp = str(s.opp, "");
+            st.fixture = str(s.fixture, "");
+            ["main", "trim", "gk"].forEach(function (k) { if (COLOUR_RE.test(s[k])) st[k] = s[k]; });
+            st.gkTrim = COLOUR_RE.test(s.gkTrim) ? s.gkTrim : contrast(st.gk); // older saves had it automatic
+            if (COLOUR_RE.test(s.arrowColour)) st.arrowColour = s.arrowColour;
+            if (s.ball && isFinite(s.ball.x) && isFinite(s.ball.y)) {
+              st.ball = { show: s.ball.show !== false, x: clamp(Number(s.ball.x), 0, 100), y: clamp(Number(s.ball.y), 0, 100) };
             }
-          });
-        }
-        SLOTS.forEach(function (d) {
-          const p = s.slots && s.slots[d.id];
-          if (p) { st.slots[d.id].name = str(p.name, ""); st.slots[d.id].num = str(p.num, st.slots[d.id].num); }
-        });
+            // if (Array.isArray(s.opponents)) {
+            //   st.opponents = s.opponents
+            //     .filter(function (p) {
+            //       return p && isFinite(p.x) && isFinite(p.y);
+            //     })
+            //     .slice(0, 15)
+            //     .map(function (p, i) {
+            //       return {
+            //         id: p.id || "opp" + (i + 1),
+            //         name: str(p.name, ""),
+            //         num: str(p.num, String(i + 1)),
+            //         x: clamp(Number(p.x), 0, 100),
+            //         y: clamp(Number(p.y), 0, 100)
+            //       };
+            //     });
+            // }
+            if (s.arrows && typeof s.arrows === "object") {
+              SLOTS.forEach(function (d) {
+                const list = s.arrows[d.id];
+                if (Array.isArray(list)) {
+                  st.arrows[d.id] = list.filter(function (a) {
+                    return a && isFinite(a.dx) && isFinite(a.dy);
+                  }).map(function (a) { return { dx: Number(a.dx), dy: Number(a.dy) }; });
+                }
+              });
+            }
+            SLOTS.forEach(function (d) {
+              const p = s.slots && s.slots[d.id];
+              if (p) { st.slots[d.id].name = str(p.name, ""); st.slots[d.id].num = str(p.num, st.slots[d.id].num); }
+            });
+            return st;
+          }
+          // Carry names and numbers over from the first version of this page
+          raw = localStorage.getItem(OLD_KEY);
+          if (raw) {
+            const old = JSON.parse(raw);
+            st.mode = old.mode === 13 ? 13 : 15;
+            st.team = str(old.teamName, "");
+            const p15 = old.players && old.players["15"];
+            if (p15) {
+              SLOTS.forEach(function (d) {
+                const p = p15[d.id];
+                if (p) { st.slots[d.id].name = str(p.name, ""); st.slots[d.id].num = str(p.num, st.slots[d.id].num); }
+              });
+            }
+          }
+        } catch (e) { /* storage unavailable or corrupt */ }
         return st;
       }
-      // Carry names and numbers over from the first version of this page
-      raw = localStorage.getItem(OLD_KEY);
-      if (raw) {
-        const old = JSON.parse(raw);
-        st.mode = old.mode === 13 ? 13 : 15;
-        st.team = str(old.teamName, "");
-        const p15 = old.players && old.players["15"];
-        if (p15) {
-          SLOTS.forEach(function (d) {
-            const p = p15[d.id];
-            if (p) { st.slots[d.id].name = str(p.name, ""); st.slots[d.id].num = str(p.num, st.slots[d.id].num); }
-          });
-        }
+
+      const state = loadState();
+
+      function save() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* ignore */ }
       }
-    } catch (e) { /* storage unavailable or corrupt */ }
-    return st;
-  }
 
-  const state = loadState();
+      // ---------- Elements ----------
+      const $ = function (id) { return document.getElementById(id); };
+      const el = {
+        pitch: $("pitch"), tokens: $("tokens"), count: $("count"),
+        modeRadios: document.querySelectorAll('input[name="mode"]'),
+        titleLine: $("titleLine"), fixtureLine: $("fixtureLine"),
+        team: $("teamName"), opp: $("oppName"), fixture: $("fixtureInfo"),
+        main: $("colourMain"), trim: $("colourTrim"), gk: $("colourGK"), gkTrim: $("colourGKTrim"),
+        clearAll: $("clearAll"), share: $("shareBtn"),
+        drawBtn: $("drawBtn"), drawBar: $("drawBar"), arrowColour: $("arrowColour"),
+        clearArrows: $("clearArrows"), arrows: $("arrows"), 
+        // addOpponentBtn: $("addOpponentBtn"),
+        ball: $("ball"), ballBtn: $("ballBtn"),
+        moveBtn: $("moveBtn"), moveBar: $("moveBar"), resetMoves: $("resetMoves"),
+        sheet: $("sheet"), cardTitle: $("cardTitle"), cardProgress: $("cardProgress"),
+        cardName: $("cardName"), cardNum: $("cardNum"), cardWarn: $("cardWarn"),
+        cardClear: $("cardClear"), cardNext: $("cardNext"), cardClose: $("cardClose")
+      };
 
-  function save() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* ignore */ }
-  }
+      let currentId = null; // slot open in the card
 
-  // ---------- Elements ----------
-  const $ = function (id) { return document.getElementById(id); };
-  const el = {
-    pitch: $("pitch"), tokens: $("tokens"), count: $("count"),
-    modeRadios: document.querySelectorAll('input[name="mode"]'),
-    titleLine: $("titleLine"), fixtureLine: $("fixtureLine"),
-    team: $("teamName"), opp: $("oppName"), fixture: $("fixtureInfo"),
-    main: $("colourMain"), trim: $("colourTrim"), gk: $("colourGK"), gkTrim: $("colourGKTrim"),
-    clearAll: $("clearAll"), print: $("printBtn"),
-    drawBtn: $("drawBtn"), drawBar: $("drawBar"), arrowColour: $("arrowColour"),
-    clearArrows: $("clearArrows"), arrows: $("arrows"),
-    ball: $("ball"), ballBtn: $("ballBtn"),
-    moveBtn: $("moveBtn"), moveBar: $("moveBar"), resetMoves: $("resetMoves"),
-    sheet: $("sheet"), cardTitle: $("cardTitle"), cardProgress: $("cardProgress"),
-    cardName: $("cardName"), cardNum: $("cardNum"), cardWarn: $("cardWarn"),
-    cardClear: $("cardClear"), cardNext: $("cardNext"), cardClose: $("cardClose")
-  };
+      // "Move players" mode: temporary positions that are thrown away when the mode is switched off
+      let moveMode = false;
+      let moved = {}; // slot id -> { x, y } in % of the pitch
+      function pos(s) { return moved[s.id] || { x: s.x, y: s.y }; }
 
-  let currentId = null; // slot open in the card
+      // ---------- Helpers ----------
+      function visibleSlots() {
+        return SLOTS.filter(function (s) { return state.mode === 15 || !s.only15; });
+      }
 
-  // "Move players" mode: temporary positions that are thrown away when the mode is switched off
-  let moveMode = false;
-  let moved = {}; // slot id -> { x, y } in % of the pitch
-  function pos(s) { return moved[s.id] || { x: s.x, y: s.y }; }
+      function contrast(hex) {
+        const r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+        return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.6 ? "#111111" : "#ffffff";
+      }
 
-  // ---------- Helpers ----------
-  function visibleSlots() {
-    return SLOTS.filter(function (s) { return state.mode === 15 || !s.only15; });
-  }
+      function applyColours() {
+        const root = document.documentElement.style;
+        root.setProperty("--jf", state.main);
+        root.setProperty("--jt", state.trim);
+        root.setProperty("--gkf", state.gk);
+        root.setProperty("--gkt", state.gkTrim);
+      }
 
-  function contrast(hex) {
-    const r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
-    return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.6 ? "#111111" : "#ffffff";
-  }
+      function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 
-  function applyColours() {
-    const root = document.documentElement.style;
-    root.setProperty("--jf", state.main);
-    root.setProperty("--jt", state.trim);
-    root.setProperty("--gkf", state.gk);
-    root.setProperty("--gkt", state.gkTrim);
-  }
+      const SVG_NS = "http://www.w3.org/2000/svg";
+      const JERSEY =
+        '<svg viewBox="0 0 100 100" aria-hidden="true">' +
+        '<path class="body" d="M31 8 L8 20 L1 44 L21 50 L25 42 L25 93 L75 93 L75 42 L79 50 L99 44 L92 20 L69 8 Q50 24 31 8 Z"/>' +
+        '<path class="trim" d="M31 8 Q50 24 69 8"/>' +
+        '<path class="trim" d="M3 41 L22 47"/>' +
+        '<path class="trim" d="M97 41 L78 47"/>' +
+        '<text class="num" x="50" y="66"></text>' +
+        "</svg>";
 
-  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+      // ---------- Rendering ----------
+      function renderTitle() {
+        const team = state.team.trim() || "Your team";
+        const opp = state.opp.trim();
+        el.titleLine.textContent = opp ? team + " vs " + opp : team;
+        el.fixtureLine.textContent = state.fixture.trim();
+      }
 
-  const SVG_NS = "http://www.w3.org/2000/svg";
-  const JERSEY =
-    '<svg viewBox="0 0 100 100" aria-hidden="true">' +
-    '<path class="body" d="M31 8 L8 20 L1 44 L21 50 L25 42 L25 93 L75 93 L75 42 L79 50 L99 44 L92 20 L69 8 Q50 24 31 8 Z"/>' +
-    '<path class="trim" d="M31 8 Q50 24 69 8"/>' +
-    '<path class="trim" d="M3 41 L22 47"/>' +
-    '<path class="trim" d="M97 41 L78 47"/>' +
-    '<text class="num" x="50" y="66"></text>' +
-    "</svg>";
+      function renderCount() {
+        const vis = visibleSlots();
+        const named = vis.filter(function (s) { return state.slots[s.id].name.trim() !== ""; }).length;
+        el.count.textContent = named + " of " + vis.length;
+      }
 
-  // ---------- Rendering ----------
-  function renderTitle() {
-    const team = state.team.trim() || "Your team";
-    const opp = state.opp.trim();
-    el.titleLine.textContent = opp ? team + " vs " + opp : team;
-    el.fixtureLine.textContent = state.fixture.trim();
-  }
+      function renderTokens() {
+        el.tokens.innerHTML = "";
+        visibleSlots().forEach(function (s) {
+          const p = state.slots[s.id];
+          const t = document.createElement("div");
+          t.className = "token" + (s.id === "gk" ? " gk" : "") + (s.id === currentId ? " active" : "");
+          t.dataset.id = s.id;
+          const at = pos(s);
+          t.style.left = at.x + "%";
+          t.style.top = at.y + "%";
+          t.tabIndex = 0;
+          t.setAttribute("role", "button");
+          t.setAttribute("aria-label", s.title + ": " + (p.name.trim() || "empty"));
+          t.innerHTML = JERSEY;
+          t.querySelector(".num").textContent = p.num.trim();
+          const n = document.createElement("div");
+          const nm = p.name.trim();
+          n.className = "name" + (nm ? "" : " empty");
+          n.textContent = nm || "Add name";
+          t.appendChild(n);
+          t.addEventListener("pointerdown", function (e) { onPointerDown(e, s.id, t); });
+          t.addEventListener("keydown", function (e) {
+            if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openCard(s.id); }
+          });
+          el.tokens.appendChild(t);
+        });
+        renderOpponents();
+        renderCount();
+        renderArrows();
+      }
 
-  function renderCount() {
-    const vis = visibleSlots();
-    const named = vis.filter(function (s) { return state.slots[s.id].name.trim() !== ""; }).length;
-    el.count.textContent = named + " of " + vis.length;
-  }
+      // let addOpponentMode = false;
 
-  function renderTokens() {
-    el.tokens.innerHTML = "";
-    visibleSlots().forEach(function (s) {
-      const p = state.slots[s.id];
-      const t = document.createElement("div");
-      t.className = "token" + (s.id === "gk" ? " gk" : "") + (s.id === currentId ? " active" : "");
-      t.dataset.id = s.id;
-      const at = pos(s);
-      t.style.left = at.x + "%";
-      t.style.top = at.y + "%";
-      t.tabIndex = 0;
-      t.setAttribute("role", "button");
-      t.setAttribute("aria-label", s.title + ": " + (p.name.trim() || "empty"));
-      t.innerHTML = JERSEY;
-      t.querySelector(".num").textContent = p.num.trim();
-      const n = document.createElement("div");
-      const nm = p.name.trim();
-      n.className = "name" + (nm ? "" : " empty");
-      n.textContent = nm || "Add name";
-      t.appendChild(n);
-      t.addEventListener("pointerdown", function (e) { onPointerDown(e, s.id, t); });
-      t.addEventListener("keydown", function (e) {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openCard(s.id); }
+      // function renderOpponents() {
+      //   state.opponents.forEach(function (p) {
+      //     const t = document.createElement("div");
+
+      //     t.className = "token opponent";
+      //     t.dataset.id = p.id;
+
+      //     t.style.left = p.x + "%";
+      //     t.style.top = p.y + "%";
+
+      //     t.tabIndex = 0;
+      //     t.setAttribute("role", "button");
+      //     t.setAttribute("aria-label",
+      //       "Opponent " + p.num + ": " + (p.name || "Unnamed"));
+
+      //     t.innerHTML = JERSEY;
+      //     t.querySelector(".num").textContent = p.num;
+
+      //     const n = document.createElement("div");
+      //     n.className = "name" + (p.name ? "" : " empty");
+      //     n.textContent = p.name || "Opponent";
+
+      //     t.appendChild(n);
+
+      //     t.addEventListener("pointerdown", function (e) {
+      //       e.stopPropagation();
+
+      //       if (moveMode) {
+      //         startOpponentMove(e, p, t);
+      //         return;
+      //       }
+
+      //       if (drawMode) return;
+
+      //       const name = prompt("Opposition player name:", p.name);
+      //       if (name === null) return;
+
+      //       const number = prompt("Opposition player number:", p.num);
+      //       if (number === null) return;
+
+      //       p.name = name;
+      //       p.num = number.replace(/[^0-9]/g, "").slice(0, 2);
+
+      //       save();
+      //       renderTokens();
+      //     });
+
+      //     el.tokens.appendChild(t);
+      //   });
+      // }
+
+      // function startOpponentMove(e, player, tokenEl) {
+      //   if (e.pointerType === "mouse" && e.button !== 0) return;
+
+      //   e.preventDefault();
+
+      //   const pid = e.pointerId;
+      //   const rect = el.pitch.getBoundingClientRect();
+
+      //   try {
+      //     tokenEl.setPointerCapture(pid);
+      //   } catch (err) { }
+
+      //   function onMove(ev) {
+      //     if (ev.pointerId !== pid) return;
+
+      //     player.x = clamp(
+      //       ((ev.clientX - rect.left) / rect.width) * 100,
+      //       4, 96
+      //     );
+
+      //     player.y = clamp(
+      //       ((ev.clientY - rect.top) / rect.height) * 100,
+      //       3, 97
+      //     );
+
+      //     tokenEl.style.left = player.x + "%";
+      //     tokenEl.style.top = player.y + "%";
+      //   }
+
+      //   function onEnd(ev) {
+      //     if (ev.pointerId !== pid) return;
+
+      //     window.removeEventListener("pointermove", onMove);
+      //     window.removeEventListener("pointerup", onEnd);
+      //     window.removeEventListener("pointercancel", onEnd);
+
+      //     save();
+      //     renderTokens();
+      //   }
+
+      //   window.addEventListener("pointermove", onMove);
+      //   window.addEventListener("pointerup", onEnd);
+      //   window.addEventListener("pointercancel", onEnd);
+      // }
+
+      // el.addOpponentBtn.addEventListener("click", function () {
+      //   addOpponentMode = !addOpponentMode;
+
+      //   el.addOpponentBtn.setAttribute(
+      //     "aria-pressed",
+      //     String(addOpponentMode)
+      //   );
+
+      //   el.addOpponentBtn.textContent = addOpponentMode
+      //     ? "Done adding opponents"
+      //     : "Add opponent";
+
+      //   el.pitch.style.cursor = addOpponentMode
+      //     ? "crosshair"
+      //     : "";
+      // });
+
+      // el.pitch.addEventListener("click", function (e) {
+      //   if (!addOpponentMode) return;
+
+      //   if (state.opponents.length >= 15) {
+      //     alert("You can only add 15 opposition players.");
+      //     return;
+      //   }
+
+      //   // Ignore clicks on existing players or the ball.
+      //   if (e.target.closest(".token") || e.target.closest(".ball")) {
+      //     return;
+      //   }
+
+      //   const rect = el.pitch.getBoundingClientRect();
+
+      //   const x = clamp(
+      //     ((e.clientX - rect.left) / rect.width) * 100,
+      //     4, 96
+      //   );
+
+      //   const y = clamp(
+      //     ((e.clientY - rect.top) / rect.height) * 100,
+      //     3, 97
+      //   );
+
+      //   const number = state.opponents.length + 1;
+
+      //   state.opponents.push({
+      //     id: "opp" + Date.now(),
+      //     name: "",
+      //     num: String(number),
+      //     x: x,
+      //     y: y
+      //   });
+
+      //   save();
+      //   renderTokens();
+      // });
+
+      // ---------- Player card ----------
+      function dupWarning(id) {
+        const num = state.slots[id].num.trim();
+        if (num === "") return "";
+        const other = visibleSlots().find(function (s) { return s.id !== id && state.slots[s.id].num.trim() === num; });
+        if (!other) return "";
+        const who = state.slots[other.id].name.trim();
+        return "Number " + num + " is already used" + (who ? " by " + who : " at " + other.title) + ".";
+      }
+
+      function fillCard() {
+        const vis = visibleSlots();
+        const idx = vis.findIndex(function (s) { return s.id === currentId; });
+        const s = BY_ID[currentId];
+        const p = state.slots[currentId];
+        el.cardTitle.textContent = s.title;
+        el.cardProgress.textContent = (idx + 1) + " of " + vis.length;
+        el.cardNext.textContent = idx === vis.length - 1 ? "Done" : "Next player";
+        el.cardName.value = p.name;
+        el.cardNum.value = p.num;
+        updateWarning();
+      }
+
+      function updateWarning() {
+        const msg = dupWarning(currentId);
+        el.cardWarn.hidden = msg === "";
+        el.cardWarn.textContent = msg;
+      }
+
+      function openCard(id) {
+        currentId = id;
+        el.sheet.hidden = false;
+        fillCard();
+        renderTokens();
+        el.cardName.focus();
+        el.cardName.select();
+      }
+
+      function closeCard() {
+        if (el.sheet.hidden) return;
+        el.sheet.hidden = true;
+        currentId = null;
+        renderTokens();
+      }
+
+      function step(delta) {
+        const vis = visibleSlots();
+        const idx = vis.findIndex(function (s) { return s.id === currentId; });
+        const next = idx + delta;
+        if (next < 0) return;
+        if (next >= vis.length) { closeCard(); return; }
+        openCard(vis[next].id);
+      }
+
+      el.cardName.addEventListener("input", function () {
+        state.slots[currentId].name = el.cardName.value;
+        save(); renderTokens();
       });
-      el.tokens.appendChild(t);
-    });
-    renderCount();
-    renderArrows();
-  }
+      el.cardNum.addEventListener("input", function () {
+        const clean = el.cardNum.value.replace(/[^0-9]/g, "");
+        if (clean !== el.cardNum.value) el.cardNum.value = clean;
+        state.slots[currentId].num = clean;
+        save(); renderTokens(); updateWarning();
+      });
+      [el.cardName, el.cardNum].forEach(function (inp) {
+        inp.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") { e.preventDefault(); step(e.shiftKey ? -1 : 1); }
+        });
+      });
+      el.cardNext.addEventListener("click", function () { step(1); });
+      el.cardClose.addEventListener("click", closeCard);
+      el.cardClear.addEventListener("click", function () {
+        state.slots[currentId].name = "";
+        state.slots[currentId].num = "";
+        save(); fillCard(); renderTokens();
+        el.cardName.focus();
+      });
+      el.sheet.addEventListener("pointerdown", function (e) { if (e.target === el.sheet) closeCard(); });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeCard(); });
 
-  // ---------- Player card ----------
-  function dupWarning(id) {
-    const num = state.slots[id].num.trim();
-    if (num === "") return "";
-    const other = visibleSlots().find(function (s) { return s.id !== id && state.slots[s.id].num.trim() === num; });
-    if (!other) return "";
-    const who = state.slots[other.id].name.trim();
-    return "Number " + num + " is already used" + (who ? " by " + who : " at " + other.title) + ".";
-  }
+      // Swipe left / right on the card to move between players
+      (function () {
+        const card = el.sheet.querySelector(".card");
+        let sx = 0, sy = 0;
+        card.addEventListener("touchstart", function (e) {
+          sx = e.changedTouches[0].clientX; sy = e.changedTouches[0].clientY;
+        }, { passive: true });
+        card.addEventListener("touchend", function (e) {
+          const dx = e.changedTouches[0].clientX - sx;
+          const dy = e.changedTouches[0].clientY - sy;
+          if (Math.abs(dx) > 70 && Math.abs(dy) < 40) step(dx < 0 ? 1 : -1);
+        }, { passive: true });
+      })();
 
-  function fillCard() {
-    const vis = visibleSlots();
-    const idx = vis.findIndex(function (s) { return s.id === currentId; });
-    const s = BY_ID[currentId];
-    const p = state.slots[currentId];
-    el.cardTitle.textContent = s.title;
-    el.cardProgress.textContent = (idx + 1) + " of " + vis.length;
-    el.cardNext.textContent = idx === vis.length - 1 ? "Done" : "Next player";
-    el.cardName.value = p.name;
-    el.cardNum.value = p.num;
-    updateWarning();
-  }
+      // ---------- Arrows ----------
+      // Each arrow belongs to a player and is stored as an offset from that player's position,
+      // so it travels with them when two players are swapped.
+      let drawMode = false;
+      const PW = 623, PH = 928;              // pitch drawing units (match the SVG viewBox)
+      const START_R = 34, HEAD_L = 26, HEAD_W = 26;
 
-  function updateWarning() {
-    const msg = dupWarning(currentId);
-    el.cardWarn.hidden = msg === "";
-    el.cardWarn.textContent = msg;
-  }
+      function svgEl(name, attrs) {
+        const n = document.createElementNS(SVG_NS, name);
+        Object.keys(attrs).forEach(function (k) { n.setAttribute(k, attrs[k]); });
+        return n;
+      }
 
-  function openCard(id) {
-    currentId = id;
-    el.sheet.hidden = false;
-    fillCard();
-    renderTokens();
-    el.cardName.focus();
-    el.cardName.select();
-  }
+      // Returns { group, hit } for an arrow from (sx, sy) to (ex, ey) in drawing units, or null if too short.
+      function buildArrow(sx, sy, ex, ey, colour) {
+        const dx = ex - sx, dy = ey - sy, len = Math.hypot(dx, dy);
+        if (len < START_R + HEAD_L + 6) return null;
+        const ux = dx / len, uy = dy / len, nx = -uy, ny = ux;
+        const x0 = sx + ux * START_R, y0 = sy + uy * START_R;
+        const bx = ex - ux * HEAD_L, by = ey - uy * HEAD_L;
+        const head = ex + "," + ey + " " +
+          (bx + nx * HEAD_W / 2) + "," + (by + ny * HEAD_W / 2) + " " +
+          (bx - nx * HEAD_W / 2) + "," + (by - ny * HEAD_W / 2);
+        const g = svgEl("g", {});
+        g.appendChild(svgEl("line", {
+          x1: x0, y1: y0, x2: bx + ux * 2, y2: by + uy * 2,
+          stroke: "#000", "stroke-opacity": "0.35", "stroke-width": 11, "stroke-linecap": "round"
+        }));
+        g.appendChild(svgEl("line", {
+          x1: x0, y1: y0, x2: bx + ux * 2, y2: by + uy * 2,
+          stroke: colour || state.arrowColour, "stroke-width": 6, "stroke-linecap": "round"
+        }));
+        g.appendChild(svgEl("polygon", {
+          points: head, fill: colour || state.arrowColour,
+          stroke: "rgba(0,0,0,0.35)", "stroke-width": 3, "stroke-linejoin": "round"
+        }));
+        const hit = svgEl("line", { x1: x0, y1: y0, x2: ex, y2: ey, class: "hit" });
+        return { group: g, hit: hit };
+      }
 
-  function closeCard() {
-    if (el.sheet.hidden) return;
-    el.sheet.hidden = true;
-    currentId = null;
-    renderTokens();
-  }
+      function renderArrows() {
+        el.arrows.innerHTML = "";
+        visibleSlots().forEach(function (s) {
+          (state.arrows[s.id] || []).forEach(function (a, i) {
+            const at = pos(s);
+            const built = buildArrow(
+              at.x * PW / 100,
+              at.y * PH / 100,
+              (at.x + a.dx) * PW / 100,
+              (at.y + a.dy) * PH / 100,
+              a.colour
+            );
+            if (!built) return;
+            built.hit.addEventListener("pointerdown", function (e) {
+              if (!drawMode) return;
+              e.preventDefault();
+              e.stopPropagation();
+              state.arrows[s.id].splice(i, 1);
+              save();
+              renderArrows();
+            });
+            el.arrows.appendChild(built.group);
+            el.arrows.appendChild(built.hit);
+          });
+        });
+      }
 
-  function step(delta) {
-    const vis = visibleSlots();
-    const idx = vis.findIndex(function (s) { return s.id === currentId; });
-    const next = idx + delta;
-    if (next < 0) return;
-    if (next >= vis.length) { closeCard(); return; }
-    openCard(vis[next].id);
-  }
+      function startArrow(e, id, tokenEl) {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        e.preventDefault();
+        const pid = e.pointerId;
+        const s = pos(BY_ID[id]);
+        const startX = e.clientX, startY = e.clientY;
+        let last = { x: s.x, y: s.y, cx: startX, cy: startY };
+        const preview = svgEl("g", {});
+        el.arrows.appendChild(preview);
+        try { tokenEl.setPointerCapture(pid); } catch (err) { /* ignore */ }
 
-  el.cardName.addEventListener("input", function () {
-    state.slots[currentId].name = el.cardName.value;
-    save(); renderTokens();
-  });
-  el.cardNum.addEventListener("input", function () {
-    const clean = el.cardNum.value.replace(/[^0-9]/g, "");
-    if (clean !== el.cardNum.value) el.cardNum.value = clean;
-    state.slots[currentId].num = clean;
-    save(); renderTokens(); updateWarning();
-  });
-  [el.cardName, el.cardNum].forEach(function (inp) {
-    inp.addEventListener("keydown", function (e) {
-      if (e.key === "Enter") { e.preventDefault(); step(e.shiftKey ? -1 : 1); }
-    });
-  });
-  el.cardNext.addEventListener("click", function () { step(1); });
-  el.cardClose.addEventListener("click", closeCard);
-  el.cardClear.addEventListener("click", function () {
-    state.slots[currentId].name = "";
-    state.slots[currentId].num = "";
-    save(); fillCard(); renderTokens();
-    el.cardName.focus();
-  });
-  el.sheet.addEventListener("pointerdown", function (e) { if (e.target === el.sheet) closeCard(); });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeCard(); });
-
-  // Swipe left / right on the card to move between players
-  (function () {
-    const card = el.sheet.querySelector(".card");
-    let sx = 0, sy = 0;
-    card.addEventListener("touchstart", function (e) {
-      sx = e.changedTouches[0].clientX; sy = e.changedTouches[0].clientY;
-    }, { passive: true });
-    card.addEventListener("touchend", function (e) {
-      const dx = e.changedTouches[0].clientX - sx;
-      const dy = e.changedTouches[0].clientY - sy;
-      if (Math.abs(dx) > 70 && Math.abs(dy) < 40) step(dx < 0 ? 1 : -1);
-    }, { passive: true });
-  })();
-
-  // ---------- Arrows ----------
-  // Each arrow belongs to a player and is stored as an offset from that player's position,
-  // so it travels with them when two players are swapped.
-  let drawMode = false;
-  const PW = 623, PH = 928;              // pitch drawing units (match the SVG viewBox)
-  const START_R = 34, HEAD_L = 26, HEAD_W = 26;
-
-  function svgEl(name, attrs) {
-    const n = document.createElementNS(SVG_NS, name);
-    Object.keys(attrs).forEach(function (k) { n.setAttribute(k, attrs[k]); });
-    return n;
-  }
-
-  // Returns { group, hit } for an arrow from (sx, sy) to (ex, ey) in drawing units, or null if too short.
-  function buildArrow(sx, sy, ex, ey) {
-    const dx = ex - sx, dy = ey - sy, len = Math.hypot(dx, dy);
-    if (len < START_R + HEAD_L + 6) return null;
-    const ux = dx / len, uy = dy / len, nx = -uy, ny = ux;
-    const x0 = sx + ux * START_R, y0 = sy + uy * START_R;
-    const bx = ex - ux * HEAD_L, by = ey - uy * HEAD_L;
-    const head = ex + "," + ey + " " +
-      (bx + nx * HEAD_W / 2) + "," + (by + ny * HEAD_W / 2) + " " +
-      (bx - nx * HEAD_W / 2) + "," + (by - ny * HEAD_W / 2);
-    const g = svgEl("g", {});
-    g.appendChild(svgEl("line", { x1: x0, y1: y0, x2: bx + ux * 2, y2: by + uy * 2,
-      stroke: "#000", "stroke-opacity": "0.35", "stroke-width": 11, "stroke-linecap": "round" }));
-    g.appendChild(svgEl("line", { x1: x0, y1: y0, x2: bx + ux * 2, y2: by + uy * 2,
-      stroke: state.arrowColour, "stroke-width": 6, "stroke-linecap": "round" }));
-    g.appendChild(svgEl("polygon", { points: head, fill: state.arrowColour,
-      stroke: "rgba(0,0,0,0.35)", "stroke-width": 3, "stroke-linejoin": "round" }));
-    const hit = svgEl("line", { x1: x0, y1: y0, x2: ex, y2: ey, class: "hit" });
-    return { group: g, hit: hit };
-  }
-
-  function renderArrows() {
-    el.arrows.innerHTML = "";
-    visibleSlots().forEach(function (s) {
-      (state.arrows[s.id] || []).forEach(function (a, i) {
-        const at = pos(s);
-        const built = buildArrow(at.x * PW / 100, at.y * PH / 100, (at.x + a.dx) * PW / 100, (at.y + a.dy) * PH / 100);
-        if (!built) return;
-        built.hit.addEventListener("pointerdown", function (e) {
-          if (!drawMode) return;
-          e.preventDefault();
-          e.stopPropagation();
-          state.arrows[s.id].splice(i, 1);
+        function toPitch(ev) {
+          const r = el.pitch.getBoundingClientRect();
+          return {
+            x: clamp(((ev.clientX - r.left) / r.width) * 100, 0, 100),
+            y: clamp(((ev.clientY - r.top) / r.height) * 100, 0, 100),
+            cx: ev.clientX, cy: ev.clientY
+          };
+        }
+        function onMove(ev) {
+          if (ev.pointerId !== pid) return;
+          last = toPitch(ev);
+          preview.innerHTML = "";
+          const b = buildArrow(s.x * PW / 100, s.y * PH / 100, last.x * PW / 100, last.y * PH / 100);
+          if (b) preview.appendChild(b.group);
+        }
+        function finish(ev, completed) {
+          if (ev.pointerId !== pid) return;
+          window.removeEventListener("pointermove", onMove);
+          window.removeEventListener("pointerup", onUp);
+          window.removeEventListener("pointercancel", onCancel);
+          preview.remove();
+          if (!completed) return;
+          const movedPx = Math.hypot(last.cx - startX, last.cy - startY);
+          if (movedPx < 12) { openCard(id); return; } // a plain tap still opens the player card
+          const lenUnits = Math.hypot((last.x - s.x) * PW / 100, (last.y - s.y) * PH / 100);
+          if (lenUnits < START_R + HEAD_L + 6) return; // too short to draw
+          (state.arrows[id] = state.arrows[id] || []).push({ dx: last.x - s.x, dy: last.y - s.y, colour: state.arrowColour });
           save();
           renderArrows();
-        });
-        el.arrows.appendChild(built.group);
-        el.arrows.appendChild(built.hit);
-      });
-    });
-  }
-
-  function startArrow(e, id, tokenEl) {
-    if (e.pointerType === "mouse" && e.button !== 0) return;
-    e.preventDefault();
-    const pid = e.pointerId;
-    const s = pos(BY_ID[id]);
-    const startX = e.clientX, startY = e.clientY;
-    let last = { x: s.x, y: s.y, cx: startX, cy: startY };
-    const preview = svgEl("g", {});
-    el.arrows.appendChild(preview);
-    try { tokenEl.setPointerCapture(pid); } catch (err) { /* ignore */ }
-
-    function toPitch(ev) {
-      const r = el.pitch.getBoundingClientRect();
-      return {
-        x: clamp(((ev.clientX - r.left) / r.width) * 100, 0, 100),
-        y: clamp(((ev.clientY - r.top) / r.height) * 100, 0, 100),
-        cx: ev.clientX, cy: ev.clientY
-      };
-    }
-    function onMove(ev) {
-      if (ev.pointerId !== pid) return;
-      last = toPitch(ev);
-      preview.innerHTML = "";
-      const b = buildArrow(s.x * PW / 100, s.y * PH / 100, last.x * PW / 100, last.y * PH / 100);
-      if (b) preview.appendChild(b.group);
-    }
-    function finish(ev, completed) {
-      if (ev.pointerId !== pid) return;
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
-      window.removeEventListener("pointercancel", onCancel);
-      preview.remove();
-      if (!completed) return;
-      const movedPx = Math.hypot(last.cx - startX, last.cy - startY);
-      if (movedPx < 12) { openCard(id); return; } // a plain tap still opens the player card
-      const lenUnits = Math.hypot((last.x - s.x) * PW / 100, (last.y - s.y) * PH / 100);
-      if (lenUnits < START_R + HEAD_L + 6) return; // too short to draw
-      (state.arrows[id] = state.arrows[id] || []).push({ dx: last.x - s.x, dy: last.y - s.y });
-      save();
-      renderArrows();
-    }
-    function onUp(ev) { finish(ev, true); }
-    function onCancel(ev) { finish(ev, false); }
-    window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", onUp);
-    window.addEventListener("pointercancel", onCancel);
-  }
-
-  // ---------- Move players mode: drag a player anywhere ----------
-  function startFreeMove(e, id, tokenEl) {
-    if (e.pointerType === "mouse" && e.button !== 0) return;
-    e.preventDefault();
-    const pid = e.pointerId;
-    const startX = e.clientX, startY = e.clientY;
-    const rect = el.pitch.getBoundingClientRect();
-    let dragging = false;
-    try { tokenEl.setPointerCapture(pid); } catch (err) { /* ignore */ }
-
-    function onMove(ev) {
-      if (ev.pointerId !== pid) return;
-      if (!dragging) {
-        if (Math.hypot(ev.clientX - startX, ev.clientY - startY) < 5) return;
-        dragging = true;
-        tokenEl.classList.add("dragging");
-      }
-      const x = clamp(((ev.clientX - rect.left) / rect.width) * 100, 4, 96);
-      const y = clamp(((ev.clientY - rect.top) / rect.height) * 100, 3, 97);
-      moved[id] = { x: x, y: y };
-      tokenEl.style.left = x + "%";
-      tokenEl.style.top = y + "%";
-      renderArrows(); // the player's arrows travel with them
-    }
-    function end(ev, completed) {
-      if (ev.pointerId !== pid) return;
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
-      window.removeEventListener("pointercancel", onCancel);
-      tokenEl.classList.remove("dragging");
-      if (!dragging && completed) openCard(id); // a plain tap still opens the player card
-    }
-    function onUp(ev) { end(ev, true); }
-    function onCancel(ev) { end(ev, false); }
-    window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", onUp);
-    window.addEventListener("pointercancel", onCancel);
-  }
-
-  // ---------- Tap, or press-and-hold then drag to swap ----------
-  function blockTouchScroll(e) { e.preventDefault(); }
-
-  function onPointerDown(e, id, tokenEl) {
-    if (drawMode) { startArrow(e, id, tokenEl); return; }
-    if (moveMode) { startFreeMove(e, id, tokenEl); return; }
-    if (e.pointerType === "mouse" && e.button !== 0) return;
-    const pid = e.pointerId;
-    const isTouch = e.pointerType !== "mouse";
-    const startX = e.clientX, startY = e.clientY;
-    let dragging = false, holdTimer = null, target = null;
-
-    function beginDrag() {
-      dragging = true;
-      tokenEl.classList.add("dragging");
-      try { tokenEl.setPointerCapture(pid); } catch (err) { /* ignore */ }
-      window.addEventListener("touchmove", blockTouchScroll, { passive: false });
-      if (navigator.vibrate) navigator.vibrate(12);
-    }
-
-    function nearest(ev, rect) {
-      let best = null, bestD = rect.width * 0.1;
-      visibleSlots().forEach(function (s) {
-        if (s.id === id) return;
-        const cx = rect.left + (s.x / 100) * rect.width;
-        const cy = rect.top + (s.y / 100) * rect.height;
-        const d = Math.hypot(ev.clientX - cx, ev.clientY - cy);
-        if (d < bestD) { bestD = d; best = s.id; }
-      });
-      return best;
-    }
-
-    function onMove(ev) {
-      if (ev.pointerId !== pid) return;
-      const dist = Math.hypot(ev.clientX - startX, ev.clientY - startY);
-      if (!dragging) {
-        if (isTouch) { if (dist > 10) finish(false); return; } // moved before the hold: it's a scroll
-        if (dist < 5) return;
-        beginDrag();
-      }
-      const rect = el.pitch.getBoundingClientRect();
-      tokenEl.style.left = clamp(((ev.clientX - rect.left) / rect.width) * 100, 0, 100) + "%";
-      tokenEl.style.top = clamp(((ev.clientY - rect.top) / rect.height) * 100, 0, 100) + "%";
-      const t = nearest(ev, rect);
-      if (t !== target) {
-        if (target) { const o = el.tokens.querySelector('[data-id="' + target + '"]'); if (o) o.classList.remove("drop-target"); }
-        target = t;
-        if (target) { const n = el.tokens.querySelector('[data-id="' + target + '"]'); if (n) n.classList.add("drop-target"); }
-      }
-    }
-
-    function onUp(ev) {
-      if (ev.pointerId !== pid) return;
-      finish(true);
-    }
-    function onCancel(ev) {
-      if (ev.pointerId !== pid) return;
-      finish(false);
-    }
-
-    function finish(completed) {
-      clearTimeout(holdTimer);
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
-      window.removeEventListener("pointercancel", onCancel);
-      window.removeEventListener("touchmove", blockTouchScroll);
-      if (dragging) {
-        if (completed && target) {
-          const a = state.slots[id], b = state.slots[target];
-          const tmp = { name: a.name, num: a.num };
-          a.name = b.name; a.num = b.num;
-          b.name = tmp.name; b.num = tmp.num;
-          // arrows belong to the player, so they move with them
-          const arrA = state.arrows[id] || [];
-          state.arrows[id] = state.arrows[target] || [];
-          state.arrows[target] = arrA;
-          save();
         }
-        renderTokens();
-      } else if (completed) {
-        openCard(id); // a plain tap
+        function onUp(ev) { finish(ev, true); }
+        function onCancel(ev) { finish(ev, false); }
+        window.addEventListener("pointermove", onMove);
+        window.addEventListener("pointerup", onUp);
+        window.addEventListener("pointercancel", onCancel);
       }
-    }
 
-    if (isTouch) holdTimer = setTimeout(beginDrag, 280);
-    window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", onUp);
-    window.addEventListener("pointercancel", onCancel);
-  }
+      // ---------- Move players mode: drag a player anywhere ----------
+      function startFreeMove(e, id, tokenEl) {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        e.preventDefault();
+        const pid = e.pointerId;
+        const startX = e.clientX, startY = e.clientY;
+        const rect = el.pitch.getBoundingClientRect();
+        let dragging = false;
+        try { tokenEl.setPointerCapture(pid); } catch (err) { /* ignore */ }
 
-  // ---------- Ball ----------
-  function renderBall() {
-    el.ball.hidden = !state.ball.show;
-    el.ball.style.left = state.ball.x + "%";
-    el.ball.style.top = state.ball.y + "%";
-    el.ballBtn.setAttribute("aria-pressed", String(state.ball.show));
-  }
+        function onMove(ev) {
+          if (ev.pointerId !== pid) return;
+          if (!dragging) {
+            if (Math.hypot(ev.clientX - startX, ev.clientY - startY) < 5) return;
+            dragging = true;
+            tokenEl.classList.add("dragging");
+          }
+          const x = clamp(((ev.clientX - rect.left) / rect.width) * 100, 4, 96);
+          const y = clamp(((ev.clientY - rect.top) / rect.height) * 100, 3, 97);
+          moved[id] = { x: x, y: y };
+          tokenEl.style.left = x + "%";
+          tokenEl.style.top = y + "%";
+          renderArrows(); // the player's arrows travel with them
+        }
+        function end(ev, completed) {
+          if (ev.pointerId !== pid) return;
+          window.removeEventListener("pointermove", onMove);
+          window.removeEventListener("pointerup", onUp);
+          window.removeEventListener("pointercancel", onCancel);
+          tokenEl.classList.remove("dragging");
+          if (!dragging && completed) openCard(id); // a plain tap still opens the player card
+        }
+        function onUp(ev) { end(ev, true); }
+        function onCancel(ev) { end(ev, false); }
+        window.addEventListener("pointermove", onMove);
+        window.addEventListener("pointerup", onUp);
+        window.addEventListener("pointercancel", onCancel);
+      }
 
-  el.ball.addEventListener("pointerdown", function (e) {
-    if (e.pointerType === "mouse" && e.button !== 0) return;
-    e.preventDefault();
-    e.stopPropagation();
-    const pid = e.pointerId;
-    el.ball.classList.add("dragging");
-    try { el.ball.setPointerCapture(pid); } catch (err) { /* ignore */ }
+      // ---------- Tap, or press-and-hold then drag to swap ----------
+      function blockTouchScroll(e) { e.preventDefault(); }
 
-    function onMove(ev) {
-      if (ev.pointerId !== pid) return;
-      const r = el.pitch.getBoundingClientRect();
-      state.ball.x = clamp(((ev.clientX - r.left) / r.width) * 100, 0, 100);
-      state.ball.y = clamp(((ev.clientY - r.top) / r.height) * 100, 0, 100);
-      renderBall();
-    }
-    function onEnd(ev) {
-      if (ev.pointerId !== pid) return;
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onEnd);
-      window.removeEventListener("pointercancel", onEnd);
-      el.ball.classList.remove("dragging");
-      state.ball.x = Math.round(state.ball.x * 10) / 10;
-      state.ball.y = Math.round(state.ball.y * 10) / 10;
-      save();
-      renderBall();
-    }
-    window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", onEnd);
-    window.addEventListener("pointercancel", onEnd);
-  });
+      function onPointerDown(e, id, tokenEl) {
+        if (drawMode) { startArrow(e, id, tokenEl); return; }
+        if (moveMode) { startFreeMove(e, id, tokenEl); return; }
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        const pid = e.pointerId;
+        const isTouch = e.pointerType !== "mouse";
+        const startX = e.clientX, startY = e.clientY;
+        let dragging = false, holdTimer = null, target = null;
 
-  el.ball.addEventListener("keydown", function (e) {
-    const d = e.shiftKey ? 5 : 1;
-    const moves = { ArrowLeft: [-d, 0], ArrowRight: [d, 0], ArrowUp: [0, -d], ArrowDown: [0, d] };
-    const m = moves[e.key];
-    if (!m) return;
-    e.preventDefault();
-    state.ball.x = clamp(state.ball.x + m[0], 0, 100);
-    state.ball.y = clamp(state.ball.y + m[1], 0, 100);
-    save();
-    renderBall();
-  });
+        function beginDrag() {
+          dragging = true;
+          tokenEl.classList.add("dragging");
+          try { tokenEl.setPointerCapture(pid); } catch (err) { /* ignore */ }
+          window.addEventListener("touchmove", blockTouchScroll, { passive: false });
+          if (navigator.vibrate) navigator.vibrate(12);
+        }
 
-  el.ballBtn.addEventListener("click", function () {
-    state.ball.show = !state.ball.show;
-    save();
-    renderBall();
-  });
+        function nearest(ev, rect) {
+          let best = null, bestD = rect.width * 0.1;
+          visibleSlots().forEach(function (s) {
+            if (s.id === id) return;
+            const cx = rect.left + (s.x / 100) * rect.width;
+            const cy = rect.top + (s.y / 100) * rect.height;
+            const d = Math.hypot(ev.clientX - cx, ev.clientY - cy);
+            if (d < bestD) { bestD = d; best = s.id; }
+          });
+          return best;
+        }
 
-  // ---------- Page controls ----------
-  el.team.value = state.team;
-  el.opp.value = state.opp;
-  el.fixture.value = state.fixture;
-  el.main.value = state.main;
-  el.trim.value = state.trim;
-  el.gk.value = state.gk;
-  el.gkTrim.value = state.gkTrim;
+        function onMove(ev) {
+          if (ev.pointerId !== pid) return;
+          const dist = Math.hypot(ev.clientX - startX, ev.clientY - startY);
+          if (!dragging) {
+            if (isTouch) { if (dist > 10) finish(false); return; } // moved before the hold: it's a scroll
+            if (dist < 5) return;
+            beginDrag();
+          }
+          const rect = el.pitch.getBoundingClientRect();
+          tokenEl.style.left = clamp(((ev.clientX - rect.left) / rect.width) * 100, 0, 100) + "%";
+          tokenEl.style.top = clamp(((ev.clientY - rect.top) / rect.height) * 100, 0, 100) + "%";
+          const t = nearest(ev, rect);
+          if (t !== target) {
+            if (target) { const o = el.tokens.querySelector('[data-id="' + target + '"]'); if (o) o.classList.remove("drop-target"); }
+            target = t;
+            if (target) { const n = el.tokens.querySelector('[data-id="' + target + '"]'); if (n) n.classList.add("drop-target"); }
+          }
+        }
 
-  el.team.addEventListener("input", function () { state.team = el.team.value; save(); renderTitle(); });
-  el.opp.addEventListener("input", function () { state.opp = el.opp.value; save(); renderTitle(); });
-  el.fixture.addEventListener("input", function () { state.fixture = el.fixture.value; save(); renderTitle(); });
-  el.main.addEventListener("input", function () { state.main = el.main.value; save(); applyColours(); });
-  el.trim.addEventListener("input", function () { state.trim = el.trim.value; save(); applyColours(); });
-  el.gk.addEventListener("input", function () { state.gk = el.gk.value; save(); applyColours(); });
-  el.gkTrim.addEventListener("input", function () { state.gkTrim = el.gkTrim.value; save(); applyColours(); });
+        function onUp(ev) {
+          if (ev.pointerId !== pid) return;
+          finish(true);
+        }
+        function onCancel(ev) {
+          if (ev.pointerId !== pid) return;
+          finish(false);
+        }
 
-  el.modeRadios.forEach(function (r) {
-    r.checked = Number(r.value) === state.mode;
-    r.addEventListener("change", function () {
-      if (!r.checked) return;
-      state.mode = Number(r.value) === 13 ? 13 : 15;
-      save();
+        function finish(completed) {
+          clearTimeout(holdTimer);
+          window.removeEventListener("pointermove", onMove);
+          window.removeEventListener("pointerup", onUp);
+          window.removeEventListener("pointercancel", onCancel);
+          window.removeEventListener("touchmove", blockTouchScroll);
+          if (dragging) {
+            if (completed && target) {
+              const a = state.slots[id], b = state.slots[target];
+              const tmp = { name: a.name, num: a.num };
+              a.name = b.name; a.num = b.num;
+              b.name = tmp.name; b.num = tmp.num;
+              // arrows belong to the player, so they move with them
+              const arrA = state.arrows[id] || [];
+              state.arrows[id] = state.arrows[target] || [];
+              state.arrows[target] = arrA;
+              save();
+            }
+            renderTokens();
+          } else if (completed) {
+            openCard(id); // a plain tap
+          }
+        }
+
+        if (isTouch) holdTimer = setTimeout(beginDrag, 280);
+        window.addEventListener("pointermove", onMove);
+        window.addEventListener("pointerup", onUp);
+        window.addEventListener("pointercancel", onCancel);
+      }
+
+      // ---------- Ball ----------
+      function renderBall() {
+        el.ball.hidden = !state.ball.show;
+        el.ball.style.left = state.ball.x + "%";
+        el.ball.style.top = state.ball.y + "%";
+        el.ballBtn.setAttribute("aria-pressed", String(state.ball.show));
+      }
+
+      el.ball.addEventListener("pointerdown", function (e) {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const pid = e.pointerId;
+        el.ball.classList.add("dragging");
+        try { el.ball.setPointerCapture(pid); } catch (err) { /* ignore */ }
+
+        function onMove(ev) {
+          if (ev.pointerId !== pid) return;
+          const r = el.pitch.getBoundingClientRect();
+          state.ball.x = clamp(((ev.clientX - r.left) / r.width) * 100, 0, 100);
+          state.ball.y = clamp(((ev.clientY - r.top) / r.height) * 100, 0, 100);
+          renderBall();
+        }
+        function onEnd(ev) {
+          if (ev.pointerId !== pid) return;
+          window.removeEventListener("pointermove", onMove);
+          window.removeEventListener("pointerup", onEnd);
+          window.removeEventListener("pointercancel", onEnd);
+          el.ball.classList.remove("dragging");
+          state.ball.x = Math.round(state.ball.x * 10) / 10;
+          state.ball.y = Math.round(state.ball.y * 10) / 10;
+          save();
+          renderBall();
+        }
+        window.addEventListener("pointermove", onMove);
+        window.addEventListener("pointerup", onEnd);
+        window.addEventListener("pointercancel", onEnd);
+      });
+
+      el.ball.addEventListener("keydown", function (e) {
+        const d = e.shiftKey ? 5 : 1;
+        const moves = { ArrowLeft: [-d, 0], ArrowRight: [d, 0], ArrowUp: [0, -d], ArrowDown: [0, d] };
+        const m = moves[e.key];
+        if (!m) return;
+        e.preventDefault();
+        state.ball.x = clamp(state.ball.x + m[0], 0, 100);
+        state.ball.y = clamp(state.ball.y + m[1], 0, 100);
+        save();
+        renderBall();
+      });
+
+      el.ballBtn.addEventListener("click", function () {
+        state.ball.show = !state.ball.show;
+        save();
+        renderBall();
+      });
+
+      // ---------- Page controls ----------
+      el.team.value = state.team;
+      el.opp.value = state.opp;
+      el.fixture.value = state.fixture;
+      el.main.value = state.main;
+      el.trim.value = state.trim;
+      el.gk.value = state.gk;
+      el.gkTrim.value = state.gkTrim;
+
+      el.team.addEventListener("input", function () { state.team = el.team.value; save(); renderTitle(); });
+      el.opp.addEventListener("input", function () { state.opp = el.opp.value; save(); renderTitle(); });
+      el.fixture.addEventListener("input", function () { state.fixture = el.fixture.value; save(); renderTitle(); });
+      el.main.addEventListener("input", function () { state.main = el.main.value; save(); applyColours(); });
+      el.trim.addEventListener("input", function () { state.trim = el.trim.value; save(); applyColours(); });
+      el.gk.addEventListener("input", function () { state.gk = el.gk.value; save(); applyColours(); });
+      el.gkTrim.addEventListener("input", function () { state.gkTrim = el.gkTrim.value; save(); applyColours(); });
+
+      el.modeRadios.forEach(function (r) {
+        r.checked = Number(r.value) === state.mode;
+        r.addEventListener("change", function () {
+          if (!r.checked) return;
+          state.mode = Number(r.value) === 13 ? 13 : 15;
+          save();
+          renderTokens();
+        });
+      });
+
+      // Two-tap confirmation on the button itself (browser pop-ups are blocked in some previews)
+      function disarm(btn) {
+        clearTimeout(btn._armTimer);
+        if (btn.dataset.armed === "1") {
+          btn.textContent = btn.dataset.label;
+          btn.dataset.armed = "0";
+        }
+      }
+      function confirmTap(btn, armedLabel) {
+        if (btn.dataset.armed === "1") { disarm(btn); return true; }
+        btn.dataset.armed = "1";
+        btn.dataset.label = btn.textContent;
+        btn.textContent = armedLabel;
+        btn._armTimer = setTimeout(function () { disarm(btn); }, 3000);
+        return false;
+      }
+
+      el.clearAll.addEventListener("click", function () {
+        if (!confirmTap(el.clearAll, "Tap again to clear all")) return;
+        SLOTS.forEach(function (s) { state.slots[s.id] = { name: "", num: String(s.num) }; });
+        state.arrows = {};
+        state.opponents = [];
+        addOpponentMode = false;
+        el.addOpponentBtn.setAttribute("aria-pressed", "false");
+        el.addOpponentBtn.textContent = "Add opponent";
+        el.pitch.style.cursor = "";
+
+        state.ball.x = 50;
+        state.ball.y = 50;
+        save();
+        renderBall();
+        renderTokens();
+      });
+      el.share.addEventListener("click", async function () {
+        const pitch = document.querySelector("#pitch");
+
+        if (!pitch) {
+          alert("Could not find the pitch.");
+          return;
+        }
+
+        try {
+          const blob = await htmlToImage.toBlob(pitch, {
+            pixelRatio: 2,
+            backgroundColor: "#ffffff"
+          });
+
+          if (!blob) {
+            throw new Error("Image could not be created.");
+          }
+
+          const link = document.createElement("a");
+          const imageUrl = URL.createObjectURL(blob);
+
+          link.download = "gaelic-football-lineout.png";
+          link.href = imageUrl;
+
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+
+          URL.revokeObjectURL(imageUrl);
+
+        } catch (error) {
+          console.error(error);
+          alert("Unable to download the lineout image.");
+        }
+      });
+      el.arrowColour.value = state.arrowColour;
+      el.arrowColour.addEventListener("input", function () {
+        state.arrowColour = el.arrowColour.value;
+        save();
+      });
+      function setDrawMode(on) {
+        drawMode = on;
+        el.drawBtn.setAttribute("aria-pressed", String(on));
+        el.drawBtn.textContent = on ? "Done drawing" : "Draw arrows";
+        el.drawBar.hidden = !on;
+        el.pitch.classList.toggle("drawing", on);
+        if (on) closeCard();
+      }
+      function setMoveMode(on) {
+        moveMode = on;
+        el.moveBtn.setAttribute("aria-pressed", String(on));
+        el.moveBtn.textContent = on ? "Done moving" : "Move players";
+        el.moveBar.hidden = !on;
+        el.pitch.classList.toggle("moving", on);
+        if (on) closeCard();
+        else { moved = {}; renderTokens(); } // switching the mode off puts everyone back
+      }
+      el.drawBtn.addEventListener("click", function () {
+        if (!drawMode && moveMode) setMoveMode(false); // the two modes can't be on together
+        setDrawMode(!drawMode);
+      });
+      el.moveBtn.addEventListener("click", function () {
+        if (!moveMode && drawMode) setDrawMode(false);
+        setMoveMode(!moveMode);
+      });
+      el.resetMoves.addEventListener("click", function () {
+        moved = {};
+        renderTokens();
+      });
+      el.clearArrows.addEventListener("click", function () {
+        if (!Object.keys(state.arrows).some(function (k) { return state.arrows[k].length; })) return;
+        if (!confirmTap(el.clearArrows, "Tap again to remove")) return;
+        state.arrows = {};
+        save();
+        renderArrows();
+      });
+
+      // ---------- Init ----------
+      applyColours();
+      renderTitle();
       renderTokens();
-    });
-  });
+      renderBall();
+    })();
 
-  // Two-tap confirmation on the button itself (browser pop-ups are blocked in some previews)
-  function disarm(btn) {
-    clearTimeout(btn._armTimer);
-    if (btn.dataset.armed === "1") {
-      btn.textContent = btn.dataset.label;
-      btn.dataset.armed = "0";
-    }
-  }
-  function confirmTap(btn, armedLabel) {
-    if (btn.dataset.armed === "1") { disarm(btn); return true; }
-    btn.dataset.armed = "1";
-    btn.dataset.label = btn.textContent;
-    btn.textContent = armedLabel;
-    btn._armTimer = setTimeout(function () { disarm(btn); }, 3000);
-    return false;
-  }
-
-  el.clearAll.addEventListener("click", function () {
-    if (!confirmTap(el.clearAll, "Tap again to clear all")) return;
-    SLOTS.forEach(function (s) { state.slots[s.id] = { name: "", num: String(s.num) }; });
-    state.arrows = {};
-    state.ball.x = 50;
-    state.ball.y = 50;
-    save();
-    renderBall();
-    renderTokens();
-  });
-  el.print.addEventListener("click", function () { window.print(); });
-
-  el.arrowColour.value = state.arrowColour;
-  el.arrowColour.addEventListener("input", function () {
-    state.arrowColour = el.arrowColour.value;
-    save();
-    renderArrows();
-  });
-  function setDrawMode(on) {
-    drawMode = on;
-    el.drawBtn.setAttribute("aria-pressed", String(on));
-    el.drawBtn.textContent = on ? "Done drawing" : "Draw arrows";
-    el.drawBar.hidden = !on;
-    el.pitch.classList.toggle("drawing", on);
-    if (on) closeCard();
-  }
-  function setMoveMode(on) {
-    moveMode = on;
-    el.moveBtn.setAttribute("aria-pressed", String(on));
-    el.moveBtn.textContent = on ? "Done moving" : "Move players";
-    el.moveBar.hidden = !on;
-    el.pitch.classList.toggle("moving", on);
-    if (on) closeCard();
-    else { moved = {}; renderTokens(); } // switching the mode off puts everyone back
-  }
-  el.drawBtn.addEventListener("click", function () {
-    if (!drawMode && moveMode) setMoveMode(false); // the two modes can't be on together
-    setDrawMode(!drawMode);
-  });
-  el.moveBtn.addEventListener("click", function () {
-    if (!moveMode && drawMode) setDrawMode(false);
-    setMoveMode(!moveMode);
-  });
-  el.resetMoves.addEventListener("click", function () {
-    moved = {};
-    renderTokens();
-  });
-  el.clearArrows.addEventListener("click", function () {
-    if (!Object.keys(state.arrows).some(function (k) { return state.arrows[k].length; })) return;
-    if (!confirmTap(el.clearArrows, "Tap again to remove")) return;
-    state.arrows = {};
-    save();
-    renderArrows();
-  });
-
-  // ---------- Init ----------
-  applyColours();
-  renderTitle();
-  renderTokens();
-  renderBall();
-})();
-
-</script>
+  </script>
 </body>
+
 </html>
