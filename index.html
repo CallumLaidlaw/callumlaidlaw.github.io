@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <title>Gaelic Football Lineout Builder</title>
   <style>
 :root {
@@ -10,6 +11,17 @@
   --muted: #5d6b63;
   --bg: #f1f4f2;
   --card: #ffffff;
+  --field: #ffffff;    /* inputs, count pill, segmented controls */
+  --btn: #ffffff;
+  --btn-hover: #eef3f0;
+  --tile: #f7f9f8;     /* option tiles on desktop */
+  --bar: #fff8d6;      /* yellow move / draw bars */
+  --bar-line: #ecd48a;
+  --danger: #a5341f;
+  --danger-line: #e5b9ae;
+  --header: #0f3d26;
+  --scrim: rgba(10, 20, 14, 0.4);
+  color-scheme: light dark;
   --line: #d6ded9;
   --accent: #14703f;
   --jf: #1a1a1a;       /* outfield jersey */
@@ -18,6 +30,30 @@
   --gkt: #ffffff;      /* goalkeeper trim and number */
   --of: #ffffff;       /* opposition jersey */
   --ot: #1f4fbf;       /* opposition trim and numbers */
+}
+
+/* Dark mode follows the system setting. The pitch, jerseys and saved images look the same in both. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #e4ebe7;
+    --muted: #9aaaa1;
+    --bg: #0e1411;
+    --card: #17201b;
+    --line: #2d3b34;
+    --accent: #1a7f47;
+    --field: #101814;
+    --btn: #1e2923;
+    --btn-hover: #27352e;
+    --tile: #131b17;
+    --bar: #352e17;
+    --bar-line: #6a5822;
+    --danger: #ff8f7a;
+    --danger-line: #6e3b31;
+    --header: #0a2619;
+    --scrim: rgba(0, 0, 0, 0.62);
+  }
+  .card, .section { box-shadow: none; }
+  .img-preview { box-shadow: 0 2px 12px rgba(0, 0, 0, 0.6); }
 }
 
 * { box-sizing: border-box; }
@@ -31,7 +67,7 @@ body {
 }
 
 .site-header {
-  background: #0f3d26;
+  background: var(--header);
   color: #fff;
   padding: 12px 16px;
   text-align: center;
@@ -57,14 +93,14 @@ body {
   font-size: 0.9rem;
   padding: 6px 12px;
   border-radius: 999px;
-  background: #fff;
+  background: var(--field);
   border: 1px solid var(--line);
 }
 .seg {
   display: inline-flex;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: #fff;
+  background: var(--field);
   overflow: hidden;
 }
 .seg label { cursor: pointer; }
@@ -85,15 +121,15 @@ button {
   padding: 8px 14px;
   border-radius: 10px;
   border: 1px solid var(--line);
-  background: #fff;
+  background: var(--btn);
   color: var(--ink);
   cursor: pointer;
 }
-button:hover { background: #eef3f0; }
+button:hover { background: var(--btn-hover); }
 button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
 button.primary:hover { background: #0f5a32; }
 button:disabled { opacity: 0.5; cursor: default; }
-button.danger { color: #a5341f; border-color: #e5b9ae; }
+button.danger { color: var(--danger); border-color: var(--danger-line); }
 
 button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
 
@@ -105,8 +141,8 @@ button[aria-pressed="true"] { background: var(--accent); border-color: var(--acc
   margin-bottom: 10px;
   padding: 8px 12px;
   border-radius: 10px;
-  background: #fff8d6;
-  border: 1px solid #ecd48a;
+  background: var(--bar);
+  border: 1px solid var(--bar-line);
   font-size: 0.85rem;
 }
 .drawbar[hidden] { display: none; }
@@ -312,7 +348,7 @@ input[type="text"] {
   font: inherit;
   font-size: 1rem;
   color: var(--ink);
-  background: #fff;
+  background: var(--field);
 }
 input[type="text"]:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 input[type="color"] {
@@ -321,7 +357,7 @@ input[type="color"] {
   padding: 2px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: #fff;
+  background: var(--field);
   cursor: pointer;
 }
 
@@ -333,13 +369,13 @@ input[type="color"] {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  background: rgba(10, 20, 14, 0.4);
+  background: var(--scrim);
 }
 .sheet[hidden] { display: none; }
 .card {
   width: 100%;
   max-width: 480px;
-  background: #fff;
+  background: var(--card);
   border-radius: 18px 18px 0 0;
   padding: 16px 16px 20px;
   display: grid;
@@ -358,7 +394,7 @@ input[type="color"] {
   background: transparent;
   color: var(--muted);
 }
-.warn { margin: -4px 0 0; font-size: 0.82rem; color: #a5341f; }
+.warn { margin: -4px 0 0; font-size: 0.82rem; color: var(--danger); }
 .card-actions { display: flex; justify-content: space-between; gap: 10px; }
 .card-actions .primary { flex: 1; }
 .hint { margin: 0; font-size: 0.75rem; color: var(--muted); text-align: center; }
@@ -382,12 +418,12 @@ a.btn {
   padding: 10px 14px;
   border-radius: 10px;
   border: 1px solid var(--line);
-  background: #fff;
+  background: var(--btn);
   color: var(--ink);
 }
 a.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; flex: 1; }
 #imgShare { flex: 1; }
-#imgShare:not([hidden]) + a.btn.primary { background: #fff; color: var(--ink); border-color: var(--line); font-weight: 400; }
+#imgShare:not([hidden]) + a.btn.primary { background: var(--btn); color: var(--ink); border-color: var(--line); font-weight: 400; }
 
 @media (min-width: 640px) {
   .sheet { align-items: center; }
@@ -449,7 +485,7 @@ a.btn.primary { background: var(--accent); border-color: var(--accent); color: #
     padding: 12px 14px;
     border: 1px solid var(--line);
     border-radius: 10px;
-    background: #f7f9f8;
+    background: var(--tile);
   }
   #options .group + .group { border-top: 1px solid var(--line); padding-top: 12px; }
   #options .group:nth-child(6) { order: 1; }                      /* lineout next to opposition */
